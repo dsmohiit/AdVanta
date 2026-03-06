@@ -1,0 +1,164 @@
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+
+const authRoutes = require('./routes/authRoutes');
+const developerRoutes = require('./routes/developerRoutes');
+const advertiserRoutes = require('./routes/advertiserRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const adRoutes = require('./routes/adRoutes');
+const { authenticate, authorize } = require('./middleware/auth');
+const { ensureDatabase, seedDatabase } = require('./services/database');
+
+dotenv.config();
+
+const app = express();
+const port = process.env.PORT || 5000;
+const uploadsPath = path.join(__dirname, '..', 'uploads');
+const startupRetries = Number(process.env.STARTUP_RETRIES || 15);
+const startupDelayMs = Number(process.env.STARTUP_DELAY_MS || 3000);
+const allowedOrigins = [process.env.APP_URL, 'http://localhost:3000'].filter(Boolean);
+
+if (!fs.existsSync(uploadsPath)) {
+  fs.mkdirSync(uploadsPath, { recursive: true });
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) || process.env.RENDER === 'true') {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Origin not allowed by CORS.'));
+    },
+  })
+);
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(uploadsPath));
+
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'AdVanta API' });
+});
+
+app.get('/sdk/advanta-sdk.js', (_req, res) => {
+  res.type('application/javascript').send(`
+(function () {
+  async function requestAd(options) {
+    const { containerId, adUnitId, country, apiUrl } = options;
+    const container = document.getElementById(containerId);
+    if (!container) {
+      throw new Error('Container not found.');
+    }
+
+    const response = await fetch(apiUrl + '/api/serve-ad?adUnitId=' + encodeURIComponent(adUnitId) + '&country=' + encodeURIComponent(country || 'GLOBAL'));
+    const payload = await response.json();
+    if (!response.ok || !payload.ad) {
+      container.innerHTML = '<div style="padding:12px;background:#eef2ff;border-radius:16px;font-family:sans-serif;color:#334155;">No ad available right now.</div>';
+      return;
+    }
+
+    const ad = payload.ad;
+    await fetch(apiUrl + '/api/tracking/impression', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ campaignId: ad.campaignId, appId: ad.appId, adUnitId: ad.adUnitId, country: ad.country })
+    });
+
+    container.innerHTML = '';
+    const card = document.createElement('a');
+    card.href = ad.clickUrl;
+    card.target = '_blank';
+    card.rel = 'noreferrer';
+    card.style.display = 'block';
+    card.style.maxWidth = '360px';
+    card.style.borderRadius = '18px';
+    card.style.overflow = 'hidden';
+    card.style.boxShadow = '0 12px 32px rgba(15, 23, 42, 0.12)';
+    card.style.background = '#ffffff';
+
+    const image = document.createElement('img');
+    image.src = ad.imageUrl;
+    image.alt = ad.headline || 'Ad banner';
+    image.style.width = '100%';
+    image.style.height = '180px';
+    image.style.objectFit = 'cover';
+
+    const copy = document.createElement('div');
+    copy.style.padding = '14px';
+    copy.innerHTML = '<strong style="display:block;margin-bottom:6px;font-family:sans-serif;color:#0f172a;">' + (ad.headline || 'Sponsored') + '</strong>' +
+      '<span style="font-family:sans-serif;color:#475569;font-size:14px;">' + (ad.description || 'Tap to learn more') + '</span>';
+
+    card.addEventListener('click', function () {
+      fetch(apiUrl + '/api/tracking/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ campaignId: ad.campaignId, appId: ad.appId, adUnitId: ad.adUnitId, country: ad.country })
+      });
+    });
+
+    card.appendChild(image);
+    card.appendChild(copy);
+    container.appendChild(card);
+  }
+
+  window.AdVantaSDK = { requestAd: requestAd };
+})();
+  `);
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/developer', authenticate, authorize('developer'), developerRoutes);
+app.use('/api/advertiser', authenticate, authorize('advertiser'), advertiserRoutes);
+app.use('/api/admin', authenticate, authorize('admin'), adminRoutes);
+app.use('/api', adRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((error, _req, res, _next) => {
+  console.error(error);
+  res.status(500).json({ message: 'Something went wrong on the server.' });
+});
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function bootstrapDatabase() {
+  for (let attempt = 1; attempt <= startupRetries; attempt += 1) {
+    try {
+      await ensureDatabase();
+      if (process.env.AUTO_SEED === 'true') {
+        await seedDatabase();
+      }
+      return;
+    } catch (error) {
+      if (attempt === startupRetries) {
+        throw error;
+      }
+
+      console.log(
+        `Database not ready yet (attempt ${attempt}/${startupRetries}). Retrying in ${startupDelayMs}ms...`
+      );
+      await sleep(startupDelayMs);
+    }
+  }
+}
+
+async function start() {
+  await bootstrapDatabase();
+
+  app.listen(port, () => {
+    console.log(`AdVanta API running on http://localhost:${port}`);
+  });
+}
+
+start().catch((error) => {
+  console.error('Failed to start server:', error.message);
+  process.exit(1);
+});

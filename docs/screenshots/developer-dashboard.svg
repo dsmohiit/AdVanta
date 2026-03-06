@@ -1,0 +1,37 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="900" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="280" height="852" rx="36" fill="#FFFFFF"/>
+  <rect x="56" y="52" width="72" height="72" rx="22" fill="#4F46E5"/>
+  <text x="148" y="98" fill="#0F172A" font-size="34" font-family="Trebuchet MS" font-weight="700">AdVanta</text>
+  <rect x="56" y="170" width="216" height="120" rx="28" fill="#4F46E5"/>
+  <text x="84" y="218" fill="#FFFFFF" font-size="18" font-family="Trebuchet MS">Developer</text>
+  <text x="84" y="254" fill="#E0E7FF" font-size="28" font-family="Trebuchet MS" font-weight="700">Maya Apps Studio</text>
+  <rect x="56" y="336" width="216" height="64" rx="20" fill="#0F172A"/>
+  <text x="98" y="376" fill="#FFFFFF" font-size="24" font-family="Trebuchet MS">Overview</text>
+  <rect x="336" y="24" width="1240" height="118" rx="32" fill="#FFFFFF"/>
+  <text x="392" y="86" fill="#0F172A" font-size="40" font-family="Trebuchet MS" font-weight="700">Welcome back, Maya Developer</text>
+  <rect x="336" y="176" width="236" height="164" rx="28" fill="#FFFFFF"/>
+  <rect x="592" y="176" width="236" height="164" rx="28" fill="#FFFFFF"/>
+  <rect x="848" y="176" width="236" height="164" rx="28" fill="#FFFFFF"/>
+  <rect x="1104" y="176" width="236" height="164" rx="28" fill="#FFFFFF"/>
+  <rect x="1360" y="176" width="216" height="164" rx="28" fill="#FFFFFF"/>
+  <text x="372" y="228" fill="#4F46E5" font-size="22" font-family="Trebuchet MS">Apps</text>
+  <text x="372" y="292" fill="#0F172A" font-size="52" font-family="Trebuchet MS" font-weight="700">2</text>
+  <text x="624" y="228" fill="#0F766E" font-size="22" font-family="Trebuchet MS">Ad Units</text>
+  <text x="624" y="292" fill="#0F172A" font-size="52" font-family="Trebuchet MS" font-weight="700">2</text>
+  <text x="880" y="228" fill="#16A34A" font-size="22" font-family="Trebuchet MS">Impressions</text>
+  <text x="880" y="292" fill="#0F172A" font-size="52" font-family="Trebuchet MS" font-weight="700">1,001</text>
+  <text x="1136" y="228" fill="#F59E0B" font-size="22" font-family="Trebuchet MS">Clicks</text>
+  <text x="1136" y="292" fill="#0F172A" font-size="52" font-family="Trebuchet MS" font-weight="700">147</text>
+  <text x="1392" y="228" fill="#4F46E5" font-size="22" font-family="Trebuchet MS">Revenue</text>
+  <text x="1392" y="292" fill="#0F172A" font-size="46" font-family="Trebuchet MS" font-weight="700">$181</text>
+  <rect x="336" y="376" width="620" height="468" rx="32" fill="#FFFFFF"/>
+  <rect x="992" y="376" width="584" height="468" rx="32" fill="#FFFFFF"/>
+  <text x="380" y="436" fill="#0F172A" font-size="34" font-family="Trebuchet MS" font-weight="700">Revenue Over Time</text>
+  <path d="M392 760C472 700 542 640 622 608C702 576 812 536 900 476" stroke="#4F46E5" stroke-width="10" stroke-linecap="round"/>
+  <text x="1036" y="436" fill="#0F172A" font-size="34" font-family="Trebuchet MS" font-weight="700">Top Performing Apps</text>
+  <rect x="1036" y="490" width="476" height="42" rx="20" fill="#EEF2FF"/>
+  <rect x="1036" y="566" width="390" height="42" rx="20" fill="#CCFBF1"/>
+  <rect x="1036" y="642" width="280" height="42" rx="20" fill="#DBEAFE"/>
+</svg>
+

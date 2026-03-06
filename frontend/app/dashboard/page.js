@@ -1,0 +1,143 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import PerformanceChart from '@/components/charts/performance-chart';
+import RevenueChart from '@/components/charts/revenue-chart';
+import { StatCard } from '@/components/dashboard/stat-card';
+import Spinner from '@/components/ui/spinner';
+import EmptyState from '@/components/ui/empty-state';
+import { useAuth } from '@/lib/auth-context';
+import { apiRequest } from '@/lib/api';
+
+function DeveloperOverview({ data }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <StatCard title="Apps" value={data.summary.totalApps} helper="Registered apps" />
+        <StatCard title="Ad Units" value={data.summary.totalAdUnits} helper="Live placements" tone="accent" />
+        <StatCard title="Impressions" value={data.summary.impressions.toLocaleString()} helper="Delivered banners" tone="success" />
+        <StatCard title="Clicks" value={data.summary.clicks.toLocaleString()} helper={`CTR ${data.summary.ctr}%`} tone="warning" />
+        <StatCard title="Revenue" value={`$${data.summary.revenue}`} helper="Developer earnings" />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <RevenueChart data={data.charts.revenueTrend} />
+        <PerformanceChart data={data.charts.topApps} />
+      </div>
+    </div>
+  );
+}
+
+function AdvertiserOverview({ data }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <StatCard title="Campaigns" value={data.summary.totalCampaigns} helper="Created campaigns" />
+        <StatCard title="Spend" value={`$${data.summary.spend}`} helper="Amount already used" tone="warning" />
+        <StatCard title="Avg CPC" value={`$${data.summary.avgCpc}`} helper="Average click bid" tone="accent" />
+        <StatCard title="Impressions" value={data.summary.impressions.toLocaleString()} helper="Ad views" tone="success" />
+        <StatCard title="Clicks" value={data.summary.clicks.toLocaleString()} helper="Traffic generated" />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <RevenueChart data={data.trend.map((item) => ({ ...item, revenue: item.campaigns }))} />
+        <PerformanceChart data={data.performance.map((item) => ({ name: item.name, impressions: item.impressions, clicks: item.clicks }))} />
+      </div>
+    </div>
+  );
+}
+
+function AdminOverview({ data }) {
+  const userTotals = data.users.reduce((acc, item) => ({ ...acc, [item.role]: Number(item.total) }), {});
+  const appTotals = data.apps.reduce((acc, item) => ({ ...acc, [item.status]: Number(item.total) }), {});
+  const campaignTotals = data.campaigns.reduce((acc, item) => ({ ...acc, [item.status]: Number(item.total) }), {});
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <StatCard title="Developers" value={userTotals.developer || 0} helper="Publisher accounts" />
+        <StatCard title="Advertisers" value={userTotals.advertiser || 0} helper="Brand accounts" tone="accent" />
+        <StatCard title="Pending Apps" value={appTotals.pending || 0} helper="Need review" tone="warning" />
+        <StatCard title="Active Campaigns" value={campaignTotals.active || 0} helper="Currently serving" tone="success" />
+        <StatCard title="Platform Revenue" value={`$${data.platformRevenue}`} helper="Current platform share" />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <PerformanceChart data={data.topApps} />
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft">
+          <h3 className="font-display text-lg text-ink">Platform health</h3>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-sm text-slate-500">Approved apps</p>
+              <p className="mt-2 text-3xl font-semibold text-ink">{appTotals.approved || 0}</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-sm text-slate-500">Paused campaigns</p>
+              <p className="mt-2 text-3xl font-semibold text-ink">{campaignTotals.paused || 0}</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-sm text-slate-500">Rejected apps</p>
+              <p className="mt-2 text-3xl font-semibold text-ink">{appTotals.rejected || 0}</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-sm text-slate-500">Draft campaigns</p>
+              <p className="mt-2 text-3xl font-semibold text-ink">{campaignTotals.draft || 0}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const endpoint = useMemo(() => {
+    if (user?.role === 'developer') return '/api/developer/overview';
+    if (user?.role === 'advertiser') return '/api/advertiser/overview';
+    if (user?.role === 'admin') return '/api/admin/overview';
+    return '';
+  }, [user?.role]);
+
+  useEffect(() => {
+    async function loadData() {
+      if (!endpoint) return;
+      setLoading(true);
+      setError('');
+      try {
+        const payload = await apiRequest(endpoint);
+        setData(payload);
+      } catch (loadError) {
+        setError(loadError.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, [endpoint]);
+
+  if (loading) {
+    return <Spinner label="Loading dashboard analytics..." />;
+  }
+
+  if (error) {
+    return <EmptyState title="Unable to load dashboard" description={error} />;
+  }
+
+  if (!data) {
+    return <EmptyState title="No dashboard data" description="Your role does not have overview data yet." />;
+  }
+
+  if (user?.role === 'developer') {
+    return <DeveloperOverview data={data} />;
+  }
+
+  if (user?.role === 'advertiser') {
+    return <AdvertiserOverview data={data} />;
+  }
+
+  return <AdminOverview data={data} />;
+}
+

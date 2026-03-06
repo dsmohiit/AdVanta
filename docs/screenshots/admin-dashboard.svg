@@ -1,0 +1,21 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="900" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="280" height="852" rx="36" fill="#FFFFFF"/>
+  <rect x="336" y="24" width="1240" height="118" rx="32" fill="#FFFFFF"/>
+  <text x="392" y="88" fill="#0F172A" font-size="40" font-family="Trebuchet MS" font-weight="700">Admin panel</text>
+  <rect x="336" y="176" width="300" height="150" rx="28" fill="#FFFFFF"/>
+  <rect x="656" y="176" width="300" height="150" rx="28" fill="#FFFFFF"/>
+  <rect x="976" y="176" width="300" height="150" rx="28" fill="#FFFFFF"/>
+  <rect x="1296" y="176" width="280" height="150" rx="28" fill="#FFFFFF"/>
+  <rect x="336" y="362" width="604" height="482" rx="32" fill="#FFFFFF"/>
+  <rect x="972" y="362" width="604" height="482" rx="32" fill="#FFFFFF"/>
+  <text x="384" y="426" fill="#0F172A" font-size="34" font-family="Trebuchet MS" font-weight="700">App approvals</text>
+  <text x="1020" y="426" fill="#0F172A" font-size="34" font-family="Trebuchet MS" font-weight="700">Campaign controls</text>
+  <rect x="384" y="470" width="508" height="60" rx="18" fill="#F8FAFC"/>
+  <rect x="384" y="554" width="508" height="60" rx="18" fill="#F8FAFC"/>
+  <rect x="384" y="638" width="508" height="60" rx="18" fill="#F8FAFC"/>
+  <rect x="1020" y="470" width="508" height="60" rx="18" fill="#F8FAFC"/>
+  <rect x="1020" y="554" width="508" height="60" rx="18" fill="#F8FAFC"/>
+  <rect x="1020" y="638" width="508" height="60" rx="18" fill="#F8FAFC"/>
+</svg>
+
