@@ -7,6 +7,7 @@ function createToken(user) {
       email: user.email,
       role: user.role,
       name: user.name,
+      emailVerified: Boolean(user.emailVerified),
     },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }

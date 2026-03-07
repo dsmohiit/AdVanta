@@ -14,6 +14,7 @@ const { ensureDatabase, seedDatabase } = require('./services/database');
 const { requestLogger, getMonitoringSnapshot } = require('./middleware/monitoring');
 const { envFlag, envList } = require('./utils/env');
 const { isCloudinaryConfigured } = require('./services/media');
+const { createRateLimiter } = require('./middleware/rateLimit');
 
 dotenv.config();
 
@@ -53,6 +54,9 @@ app.use(requestLogger);
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(uploadsPath));
+
+const authRateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20, key: 'auth' });
+const apiRateLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 240, key: 'api' });
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'BidFlux Media API' });
@@ -139,11 +143,11 @@ app.get('/sdk/bidflux-sdk.js', (_req, res) => {
   `);
 });
 
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRateLimiter, authRoutes);
 app.use('/api/developer', authenticate, authorize('developer'), developerRoutes);
 app.use('/api/advertiser', authenticate, authorize('advertiser'), advertiserRoutes);
 app.use('/api/admin', authenticate, authorize('admin'), adminRoutes);
-app.use('/api', adRoutes);
+app.use('/api', apiRateLimiter, adRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });

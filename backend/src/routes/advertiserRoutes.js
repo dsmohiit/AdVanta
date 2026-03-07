@@ -1,15 +1,36 @@
-const express = require('express');
+﻿const express = require('express');
 const multer = require('multer');
 const { randomUUID } = require('crypto');
 const db = require('../config/db');
 const { uploadBanner } = require('../services/media');
 
 const router = express.Router();
+const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter(_req, file, callback) {
+    if (!allowedImageTypes.has(file.mimetype)) {
+      return callback(new Error('Banner image must be JPG, PNG, or WebP.'));
+    }
+
+    return callback(null, true);
+  },
 });
+
+function isValidUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (_error) {
+    return false;
+  }
+}
+
+function normalizeCountry(value) {
+  return (value || '').trim().toUpperCase();
+}
 
 router.get('/overview', async (req, res) => {
   try {
@@ -154,8 +175,23 @@ router.get('/campaigns', async (req, res) => {
   }
 });
 
-router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
+router.post('/campaigns', (req, res, next) => {
+  upload.single('bannerImage')(req, res, (error) => {
+    if (!error) {
+      return next();
+    }
+
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ message: 'Banner image must be 2MB or smaller.' });
+    }
+
+    return res.status(400).json({ message: error.message || 'Unable to upload banner image.' });
+  });
+}, async (req, res) => {
   const { name, budget, cpcBid, targetCountry, clickUrl, headline, description } = req.body;
+  const normalizedCountry = normalizeCountry(targetCountry);
+  const numericBudget = Number(budget);
+  const numericCpcBid = Number(cpcBid);
 
   if (!name || !budget || !cpcBid || !targetCountry || !clickUrl || !headline) {
     return res.status(400).json({ message: 'Please complete all campaign fields.' });
@@ -163,6 +199,22 @@ router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
 
   if (!req.file) {
     return res.status(400).json({ message: 'Please upload a banner image.' });
+  }
+
+  if (!Number.isFinite(numericBudget) || numericBudget < 10) {
+    return res.status(400).json({ message: 'Budget must be at least $10.00.' });
+  }
+
+  if (!Number.isFinite(numericCpcBid) || numericCpcBid < 0.01) {
+    return res.status(400).json({ message: 'CPC bid must be at least $0.01.' });
+  }
+
+  if (!/^[A-Z]{2,10}$/.test(normalizedCountry)) {
+    return res.status(400).json({ message: 'Target country must be a valid ISO code or GLOBAL.' });
+  }
+
+  if (!isValidUrl(clickUrl)) {
+    return res.status(400).json({ message: 'Destination URL must be valid.' });
   }
 
   try {
@@ -173,7 +225,7 @@ router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
     await db.query(
       `INSERT INTO campaigns (id, advertiser_id, name, budget, cpc_bid, target_country, banner_image_url, click_url, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active')`,
-      [campaignId, req.user.id, name, Number(budget), Number(cpcBid), targetCountry.toUpperCase(), bannerImageUrl, clickUrl]
+      [campaignId, req.user.id, name, numericBudget, numericCpcBid, normalizedCountry, bannerImageUrl, clickUrl]
     );
 
     await db.query(
@@ -187,9 +239,9 @@ router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
       campaign: {
         id: campaignId,
         name,
-        budget: Number(budget),
-        cpcBid: Number(cpcBid),
-        targetCountry: targetCountry.toUpperCase(),
+        budget: numericBudget,
+        cpcBid: numericCpcBid,
+        targetCountry: normalizedCountry,
         bannerImageUrl,
         clickUrl,
         status: 'active',
@@ -209,6 +261,21 @@ router.patch('/campaigns/:id/status', async (req, res) => {
   }
 
   try {
+    if (status === 'active') {
+      const budgetCheck = await db.query(
+        'SELECT budget, spent FROM campaigns WHERE id = $1 AND advertiser_id = $2',
+        [req.params.id, req.user.id]
+      );
+
+      if (!budgetCheck.rows.length) {
+        return res.status(404).json({ message: 'Campaign not found.' });
+      }
+
+      if (Number(budgetCheck.rows[0].spent) >= Number(budgetCheck.rows[0].budget)) {
+        return res.status(400).json({ message: 'This campaign has exhausted its budget and cannot be reactivated until the budget is increased.' });
+      }
+    }
+
     const { rows } = await db.query(
       `UPDATE campaigns
        SET status = $1
@@ -228,3 +295,4 @@ router.patch('/campaigns/:id/status', async (req, res) => {
 });
 
 module.exports = router;
+

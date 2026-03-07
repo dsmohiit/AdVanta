@@ -1,25 +1,140 @@
-const express = require('express');
+﻿const express = require('express');
 const { randomUUID } = require('crypto');
 const db = require('../config/db');
 
 const router = express.Router();
 
 function developerShare() {
-  return Number(process.env.DEVELOPER_SHARE || 0.7);
+  return Math.max(0, Number(process.env.DEVELOPER_SHARE || 0.7));
 }
 
 function impressionFee() {
-  return Number(process.env.IMPRESSION_FEE || 0.002);
+  return Math.max(0, Number(process.env.IMPRESSION_FEE || 0.002));
+}
+
+function normalizeCountry(country) {
+  return (country || 'GLOBAL').toString().trim().toUpperCase();
+}
+
+function isValidCountry(country) {
+  return /^[A-Z]{2,10}$/.test(country);
+}
+
+async function pauseExhaustedCampaigns(client = db) {
+  await client.query(
+    `UPDATE campaigns
+     SET status = 'paused'
+     WHERE status = 'active' AND spent >= budget`
+  );
+}
+
+async function findEligibleCampaign(client, country) {
+  const { rows } = await client.query(
+    `WITH eligible AS (
+       SELECT c.id, c.advertiser_id, c.name, c.cpc_bid, c.target_country, c.banner_image_url, c.click_url, c.status, c.spent, c.budget,
+              a.headline, a.description
+       FROM campaigns c
+       LEFT JOIN ads a ON a.campaign_id = c.id
+       WHERE c.status = 'active'
+         AND c.spent < c.budget
+         AND (c.target_country = $1 OR c.target_country = 'GLOBAL')
+     ), top_bid AS (
+       SELECT MAX(cpc_bid) AS max_cpc_bid FROM eligible
+     )
+     SELECT *
+     FROM eligible
+     WHERE cpc_bid = (SELECT max_cpc_bid FROM top_bid)
+     ORDER BY RANDOM()
+     LIMIT 1`,
+    [country]
+  );
+
+  return rows[0] || null;
+}
+
+async function validateTrackingContext(client, { campaignId, appId, adUnitId, country }) {
+  const appResult = await client.query(
+    `SELECT a.id, a.status, a.developer_id, au.id AS ad_unit_id
+     FROM apps a
+     INNER JOIN ad_units au ON au.app_id = a.id
+     WHERE a.id = $1 AND au.id = $2`,
+    [appId, adUnitId]
+  );
+
+  if (!appResult.rows.length) {
+    return { status: 404, message: 'App or ad unit not found.' };
+  }
+
+  if (appResult.rows[0].status !== 'approved') {
+    return { status: 403, message: 'This app is not approved for serving ads yet.' };
+  }
+
+  const campaignResult = await client.query(
+    `SELECT id, cpc_bid, status, spent, budget, target_country
+     FROM campaigns
+     WHERE id = $1`,
+    [campaignId]
+  );
+
+  if (!campaignResult.rows.length) {
+    return { status: 404, message: 'Campaign not found.' };
+  }
+
+  const campaign = campaignResult.rows[0];
+  if (campaign.status !== 'active') {
+    return { status: 409, message: 'Campaign is not active.' };
+  }
+
+  if (Number(campaign.spent) >= Number(campaign.budget)) {
+    await pauseExhaustedCampaigns(client);
+    return { status: 409, message: 'Campaign budget has been exhausted.' };
+  }
+
+  if (!(campaign.target_country === country || campaign.target_country === 'GLOBAL')) {
+    return { status: 409, message: 'Campaign country does not match this request.' };
+  }
+
+  return {
+    app: appResult.rows[0],
+    campaign,
+  };
+}
+
+async function chargeCampaignBudget(client, campaignId, amount) {
+  const { rows } = await client.query(
+    `UPDATE campaigns
+     SET spent = spent + $1,
+         status = CASE WHEN spent + $1 >= budget THEN 'paused' ELSE status END
+     WHERE id = $2
+       AND status = 'active'
+       AND spent + $1 <= budget
+     RETURNING id, spent, budget, status`,
+    [amount, campaignId]
+  );
+
+  if (!rows.length) {
+    await pauseExhaustedCampaigns(client);
+    return null;
+  }
+
+  return rows[0];
 }
 
 router.get('/serve-ad', async (req, res) => {
-  const { adUnitId, country = 'GLOBAL' } = req.query;
+  const { adUnitId } = req.query;
+  const country = normalizeCountry(req.query.country);
 
   if (!adUnitId) {
     return res.status(400).json({ message: 'adUnitId is required.' });
   }
 
+  if (!isValidCountry(country)) {
+    return res.status(400).json({ message: 'country must be a valid ISO code or GLOBAL.' });
+  }
+
   try {
+    await pauseExhaustedCampaigns();
+
     const adUnitResult = await db.query(
       `SELECT au.id, au.ad_unit_key, au.name, a.id AS app_id, a.status AS app_status
        FROM ad_units au
@@ -37,24 +152,12 @@ router.get('/serve-ad', async (req, res) => {
       return res.status(403).json({ message: 'This app is not approved for serving ads yet.' });
     }
 
-    const campaignResult = await db.query(
-      `SELECT c.id, c.advertiser_id, c.name, c.cpc_bid, c.target_country, c.banner_image_url, c.click_url, c.status, c.spent, c.budget,
-              a.headline, a.description
-       FROM campaigns c
-       LEFT JOIN ads a ON a.campaign_id = c.id
-       WHERE c.status = 'active'
-         AND c.spent < c.budget
-         AND (c.target_country = $1 OR c.target_country = 'GLOBAL')
-       ORDER BY c.cpc_bid DESC, c.created_at DESC
-       LIMIT 1`,
-      [country.toUpperCase()]
-    );
+    const campaign = await findEligibleCampaign(db, country);
 
-    if (!campaignResult.rows.length) {
+    if (!campaign) {
       return res.status(404).json({ message: 'No matching campaign is available right now.' });
     }
 
-    const campaign = campaignResult.rows[0];
     return res.json({
       ad: {
         campaignId: campaign.id,
@@ -67,7 +170,7 @@ router.get('/serve-ad', async (req, res) => {
         headline: campaign.headline,
         description: campaign.description,
         cpcBid: Number(campaign.cpc_bid),
-        country: country.toUpperCase(),
+        country,
       },
     });
   } catch (error) {
@@ -76,85 +179,121 @@ router.get('/serve-ad', async (req, res) => {
 });
 
 router.post('/tracking/impression', async (req, res) => {
-  const { campaignId, appId, adUnitId, country = 'GLOBAL' } = req.body;
+  const { campaignId, appId, adUnitId } = req.body;
+  const country = normalizeCountry(req.body.country);
+
   if (!campaignId || !appId || !adUnitId) {
     return res.status(400).json({ message: 'campaignId, appId, and adUnitId are required.' });
   }
 
+  if (!isValidCountry(country)) {
+    return res.status(400).json({ message: 'country must be a valid ISO code or GLOBAL.' });
+  }
+
+  const campaignCharge = impressionFee();
+  const developerAmount = Number((campaignCharge * developerShare()).toFixed(4));
+
+  if (!Number.isFinite(campaignCharge) || campaignCharge < 0 || !Number.isFinite(developerAmount) || developerAmount < 0) {
+    return res.status(400).json({ message: 'Invalid impression metric configuration.' });
+  }
+
+  const client = await db.pool.connect();
   try {
-    const developerResult = await db.query('SELECT developer_id FROM apps WHERE id = $1', [appId]);
-    if (!developerResult.rows.length) {
-      return res.status(404).json({ message: 'App not found.' });
+    await client.query('BEGIN');
+    const context = await validateTrackingContext(client, { campaignId, appId, adUnitId, country });
+    if (context.status) {
+      await client.query('ROLLBACK');
+      return res.status(context.status).json({ message: context.message });
     }
 
-    const amount = Number((impressionFee() * developerShare()).toFixed(4));
-    const impressionId = randomUUID();
+    const chargedCampaign = await chargeCampaignBudget(client, campaignId, campaignCharge);
+    if (!chargedCampaign) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'Campaign budget has been exhausted.' });
+    }
 
-    await db.query(
+    const impressionId = randomUUID();
+    await client.query(
       `INSERT INTO impressions (id, campaign_id, app_id, ad_unit_id, country, revenue_amount)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [impressionId, campaignId, appId, adUnitId, country.toUpperCase(), amount]
+      [impressionId, campaignId, appId, adUnitId, country, developerAmount]
     );
 
-    await db.query(
+    await client.query(
       `INSERT INTO revenues (id, developer_id, app_id, campaign_id, source, amount)
        VALUES ($1, $2, $3, $4, 'impression', $5)`,
-      [impressionId, developerResult.rows[0].developer_id, appId, campaignId, amount]
+      [impressionId, context.app.developer_id, appId, campaignId, developerAmount]
     );
 
-    await db.query(
-      `UPDATE campaigns
-       SET spent = spent + $1
-       WHERE id = $2`,
-      [impressionFee(), campaignId]
-    );
-
-    return res.status(201).json({ message: 'Impression tracked.' });
+    await client.query('COMMIT');
+    return res.status(201).json({
+      message: chargedCampaign.status === 'paused' ? 'Impression tracked. Campaign budget is now exhausted and has been paused.' : 'Impression tracked.',
+    });
   } catch (error) {
+    await client.query('ROLLBACK');
     return res.status(500).json({ message: 'Unable to track impression.' });
+  } finally {
+    client.release();
   }
 });
 
 router.post('/tracking/click', async (req, res) => {
-  const { campaignId, appId, adUnitId, country = 'GLOBAL' } = req.body;
+  const { campaignId, appId, adUnitId } = req.body;
+  const country = normalizeCountry(req.body.country);
+
   if (!campaignId || !appId || !adUnitId) {
     return res.status(400).json({ message: 'campaignId, appId, and adUnitId are required.' });
   }
 
-  try {
-    const campaignResult = await db.query('SELECT id, cpc_bid FROM campaigns WHERE id = $1', [campaignId]);
-    const developerResult = await db.query('SELECT developer_id FROM apps WHERE id = $1', [appId]);
+  if (!isValidCountry(country)) {
+    return res.status(400).json({ message: 'country must be a valid ISO code or GLOBAL.' });
+  }
 
-    if (!campaignResult.rows.length || !developerResult.rows.length) {
-      return res.status(404).json({ message: 'Campaign or app not found.' });
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+    const context = await validateTrackingContext(client, { campaignId, appId, adUnitId, country });
+    if (context.status) {
+      await client.query('ROLLBACK');
+      return res.status(context.status).json({ message: context.message });
+    }
+
+    const cpcBid = Number(context.campaign.cpc_bid);
+    const developerAmount = Number((cpcBid * developerShare()).toFixed(4));
+
+    if (!Number.isFinite(cpcBid) || cpcBid < 0 || !Number.isFinite(developerAmount) || developerAmount < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Invalid click metric configuration.' });
+    }
+
+    const chargedCampaign = await chargeCampaignBudget(client, campaignId, cpcBid);
+    if (!chargedCampaign) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'Campaign budget has been exhausted.' });
     }
 
     const clickId = randomUUID();
-    const cpcBid = Number(campaignResult.rows[0].cpc_bid);
-    const developerAmount = Number((cpcBid * developerShare()).toFixed(4));
-
-    await db.query(
+    await client.query(
       `INSERT INTO clicks (id, campaign_id, app_id, ad_unit_id, country, revenue_amount)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [clickId, campaignId, appId, adUnitId, country.toUpperCase(), developerAmount]
+      [clickId, campaignId, appId, adUnitId, country, developerAmount]
     );
 
-    await db.query(
+    await client.query(
       `INSERT INTO revenues (id, developer_id, app_id, campaign_id, source, amount)
        VALUES ($1, $2, $3, $4, 'click', $5)`,
-      [clickId, developerResult.rows[0].developer_id, appId, campaignId, developerAmount]
+      [clickId, context.app.developer_id, appId, campaignId, developerAmount]
     );
 
-    await db.query(
-      `UPDATE campaigns
-       SET spent = spent + $1
-       WHERE id = $2`,
-      [cpcBid, campaignId]
-    );
-
-    return res.status(201).json({ message: 'Click tracked.' });
+    await client.query('COMMIT');
+    return res.status(201).json({
+      message: chargedCampaign.status === 'paused' ? 'Click tracked. Campaign budget is now exhausted and has been paused.' : 'Click tracked.',
+    });
   } catch (error) {
+    await client.query('ROLLBACK');
     return res.status(500).json({ message: 'Unable to track click.' });
+  } finally {
+    client.release();
   }
 });
 

@@ -1,5 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-const SHOW_TEST_ACCOUNTS = process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS !== 'false';
+﻿const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 const ALLOW_PUBLIC_SIGNUP = process.env.NEXT_PUBLIC_ALLOW_PUBLIC_SIGNUP !== 'false';
 const APP_ENVIRONMENT = process.env.NEXT_PUBLIC_APP_ENVIRONMENT || 'development';
 
@@ -8,7 +7,11 @@ export function getApiBaseUrl() {
 }
 
 export function shouldShowTestAccounts() {
-  return SHOW_TEST_ACCOUNTS;
+  if (APP_ENVIRONMENT === 'production') {
+    return false;
+  }
+
+  return process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS !== 'false';
 }
 
 export function allowPublicSignup() {
@@ -67,3 +70,4 @@ export async function apiRequest(path, options = {}) {
 
   return payload;
 }
+

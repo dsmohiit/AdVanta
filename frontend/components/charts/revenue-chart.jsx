@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   CategoryScale,
@@ -11,15 +11,17 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { formatUsd } from '@/lib/formatters';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
 export default function RevenueChart({ data, dataKey = 'revenue', color = '#4f46e5' }) {
+  const isCurrency = dataKey === 'revenue' || dataKey === 'spend' || dataKey === 'avgCpc';
   const chartData = {
     labels: data.map((item) => item.label),
     datasets: [
       {
-        label: 'Revenue',
+        label: isCurrency ? 'Revenue (USD)' : 'Count',
         data: data.map((item) => Number(item[dataKey] || 0)),
         borderColor: color,
         backgroundColor: 'rgba(79, 70, 229, 0.15)',
@@ -36,10 +38,26 @@ export default function RevenueChart({ data, dataKey = 'revenue', color = '#4f46
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label(context) {
+            const value = context.parsed.y || 0;
+            return isCurrency ? formatUsd(value) : `${value}`;
+          },
+        },
+      },
     },
     scales: {
       x: { grid: { display: false }, ticks: { color: '#64748b' } },
-      y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+      y: {
+        grid: { color: '#e2e8f0' },
+        ticks: {
+          color: '#64748b',
+          callback(value) {
+            return isCurrency ? formatUsd(value) : `${value}`;
+          },
+        },
+      },
     },
   };
 
@@ -57,3 +75,4 @@ export default function RevenueChart({ data, dataKey = 'revenue', color = '#4f46
     </div>
   );
 }
+

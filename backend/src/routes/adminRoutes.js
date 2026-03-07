@@ -153,6 +153,7 @@ router.post('/users', async (req, res) => {
         email: email.toLowerCase(),
         role,
         companyName: companyName || '',
+        emailVerified: false,
       },
     });
   } catch (error) {

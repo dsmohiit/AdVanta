@@ -1,12 +1,13 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import PerformanceChart from '@/components/charts/performance-chart';
 import RevenueChart from '@/components/charts/revenue-chart';
 import { StatCard } from '@/components/dashboard/stat-card';
-import Spinner from '@/components/ui/spinner';
 import EmptyState from '@/components/ui/empty-state';
+import Spinner from '@/components/ui/spinner';
 import { useAuth } from '@/lib/auth-context';
+import { formatUsd } from '@/lib/formatters';
 import { apiRequest } from '@/lib/api';
 
 function ChecklistCard({ title, description, steps }) {
@@ -29,19 +30,25 @@ function ChecklistCard({ title, description, steps }) {
 }
 
 function DeveloperOverview({ data }) {
+  const hasMetrics = data.summary.impressions > 0 || data.summary.clicks > 0 || data.summary.revenue > 0;
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <StatCard title="Apps" value={data.summary.totalApps} helper="Registered apps" />
         <StatCard title="Ad Units" value={data.summary.totalAdUnits} helper="Live placements" tone="accent" />
-        <StatCard title="Impressions" value={data.summary.impressions.toLocaleString()} helper="Delivered banners" tone="success" />
+        <StatCard title="Impressions" value={data.summary.impressions.toLocaleString()} helper="Impressions" tone="success" />
         <StatCard title="Clicks" value={data.summary.clicks.toLocaleString()} helper={`CTR ${data.summary.ctr}%`} tone="warning" />
-        <StatCard title="Revenue" value={`$${data.summary.revenue}`} helper="Developer earnings" />
+        <StatCard title="Revenue" value={formatUsd(data.summary.revenue)} helper="Developer earnings" />
       </div>
-      <div className="grid gap-6 xl:grid-cols-2">
-        <RevenueChart data={data.charts.revenueTrend} />
-        <PerformanceChart data={data.charts.topApps} />
-      </div>
+      {hasMetrics ? (
+        <div className="grid gap-6 xl:grid-cols-2">
+          <RevenueChart data={data.charts.revenueTrend} />
+          <PerformanceChart data={data.charts.topApps} />
+        </div>
+      ) : (
+        <EmptyState title="No monetization data yet" description="Your charts will populate after approved apps start serving impressions and clicks." />
+      )}
       <ChecklistCard
         title="Getting Started"
         description="Follow these steps to launch your first monetized placement."
@@ -56,13 +63,13 @@ function AdvertiserOverview({ data }) {
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <StatCard title="Campaigns" value={data.summary.totalCampaigns} helper="Created campaigns" />
-        <StatCard title="Spend" value={`$${data.summary.spend}`} helper="Amount already used" tone="warning" />
-        <StatCard title="Avg CPC" value={`$${data.summary.avgCpc}`} helper="Average click bid" tone="accent" />
+        <StatCard title="Spend" value={formatUsd(data.summary.spend)} helper="Amount already used" tone="warning" />
+        <StatCard title="Avg CPC" value={formatUsd(data.summary.avgCpc)} helper="Average click bid" tone="accent" />
         <StatCard title="Impressions" value={data.summary.impressions.toLocaleString()} helper="Ad views" tone="success" />
         <StatCard title="Clicks" value={data.summary.clicks.toLocaleString()} helper="Traffic generated" />
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
-        <RevenueChart data={data.trend.map((item) => ({ ...item, revenue: item.campaigns }))} />
+        <RevenueChart data={data.trend.map((item) => ({ ...item, revenue: item.campaigns }))} dataKey="campaigns" />
         <PerformanceChart data={data.performance.map((item) => ({ name: item.name, impressions: item.impressions, clicks: item.clicks }))} />
       </div>
       <ChecklistCard
@@ -86,7 +93,7 @@ function AdminOverview({ data }) {
         <StatCard title="Advertisers" value={userTotals.advertiser || 0} helper="Brand accounts" tone="accent" />
         <StatCard title="Pending Apps" value={appTotals.pending || 0} helper="Need review" tone="warning" />
         <StatCard title="Active Campaigns" value={campaignTotals.active || 0} helper="Currently serving" tone="success" />
-        <StatCard title="Platform Revenue" value={`$${data.platformRevenue}`} helper="Current platform share" />
+        <StatCard title="Platform Revenue" value={formatUsd(data.platformRevenue)} helper="Current platform share" />
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
         <PerformanceChart data={data.topApps} />

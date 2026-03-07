@@ -50,8 +50,8 @@ async function seedDatabase() {
   await db.query(
     `INSERT INTO apps (id, developer_id, name, bundle_id, platform, status, sdk_key)
      VALUES
-       ($1, $2, 'FocusFlow', 'com.maya.focusflow', 'Android', 'approved', 'sdk_focusflow_demo'),
-       ($3, $2, 'HabitBloom', 'com.maya.habitbloom', 'iOS', 'pending', 'sdk_habitbloom_demo')`,
+       ($1, $2, 'FocusFlow', 'com.maya.focusflow', 'Android', 'approved', 'sdk_focusflow_primary'),
+       ($3, $2, 'HabitBloom', 'com.maya.habitbloom', 'iOS', 'pending', 'sdk_habitbloom_primary')`,
     [approvedAppId, developerId, pendingAppId]
   );
 

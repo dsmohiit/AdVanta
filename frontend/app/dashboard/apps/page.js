@@ -1,10 +1,11 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import EmptyState from '@/components/ui/empty-state';
 import Spinner from '@/components/ui/spinner';
 import { apiRequest } from '@/lib/api';
+import { formatUsd } from '@/lib/formatters';
 
 export default function AppsPage() {
   const [apps, setApps] = useState([]);
@@ -131,68 +132,81 @@ export default function AppsPage() {
           <EmptyState title="No apps yet" description="Register your first app to start generating ad unit IDs and track monetization." />
         ) : null}
 
-        {apps.map((app) => (
-          <article key={app.id} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="font-display text-2xl text-ink">{app.name}</h3>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${app.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : app.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
-                    {app.status}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-slate-500">{app.platform} • {app.bundleId}</p>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <button type="button" onClick={() => copyValue(app.sdkKey, 'SDK key')} className="rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">
-                  Copy SDK key
-                </button>
-                <div className="rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-600">
-                  Revenue: <span className="font-semibold text-ink">${app.metrics.revenue}</span>
-                </div>
-              </div>
-            </div>
+        {apps.map((app) => {
+          const hasMetrics = app.metrics.impressions > 0 || app.metrics.clicks > 0 || app.metrics.revenue > 0;
 
-            <div className="mt-5 grid gap-4 md:grid-cols-4">
-              <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Impressions</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.impressions}</p></div>
-              <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Clicks</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.clicks}</p></div>
-              <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">CTR</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.ctr}%</p></div>
-              <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Ad units</p><p className="mt-2 text-2xl font-semibold text-ink">{app.adUnits.length}</p></div>
-            </div>
+          return (
+            <article key={app.id} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="font-display text-2xl text-ink">{app.name}</h3>
+                    <span
+                      title={app.status === 'pending' ? 'Awaiting admin approval' : undefined}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${app.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : app.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}
+                    >
+                      {app.status}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-500">{app.platform} • {app.bundleId}</p>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => copyValue(app.sdkKey, 'SDK key')} className="rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">
+                    Copy SDK key
+                  </button>
+                  <div className="rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-600">
+                    Revenue: <span className="font-semibold text-ink">{formatUsd(app.metrics.revenue)}</span>
+                  </div>
+                </div>
+              </div>
 
-            <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-left text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Ad Unit</th>
-                    <th className="px-4 py-3 font-medium">Placement</th>
-                    <th className="px-4 py-3 font-medium">Format</th>
-                    <th className="px-4 py-3 font-medium">ID</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {app.adUnits.map((adUnit) => (
-                    <tr key={adUnit.id}>
-                      <td className="px-4 py-3 font-medium text-ink">{adUnit.name}</td>
-                      <td className="px-4 py-3 text-slate-600">{adUnit.placement}</td>
-                      <td className="px-4 py-3 text-slate-600 capitalize">{adUnit.format}</td>
-                      <td className="px-4 py-3"><button type="button" onClick={() => copyValue(adUnit.adUnitKey, 'Ad unit ID')} className="rounded-xl border border-slate-200 px-3 py-2 text-left text-xs text-slate-600 transition hover:border-brand hover:text-brand">{adUnit.adUnitKey}</button></td>
+              <div className="mt-5 grid gap-4 md:grid-cols-4">
+                <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Impressions</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.impressions}</p></div>
+                <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Clicks</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.clicks}</p></div>
+                <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">CTR</p><p className="mt-2 text-2xl font-semibold text-ink">{app.metrics.ctr}%</p></div>
+                <div className="rounded-2xl bg-slate-50 p-4"><p className="text-sm text-slate-500">Ad units</p><p className="mt-2 text-2xl font-semibold text-ink">{app.adUnits.length}</p></div>
+              </div>
+
+              {!hasMetrics ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500">
+                  No delivery metrics yet. After approval and integration, impressions and revenue will appear here.
+                </div>
+              ) : null}
+
+              <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200">
+                <table className="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead className="bg-slate-50 text-left text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Ad Unit</th>
+                      <th className="px-4 py-3 font-medium">Placement</th>
+                      <th className="px-4 py-3 font-medium">Format</th>
+                      <th className="px-4 py-3 font-medium">ID</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-6 rounded-3xl bg-slate-50 p-5">
-              <h4 className="font-semibold text-ink">Add another ad unit</h4>
-              <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-                <input className="rounded-2xl border border-slate-200 px-4 py-3 text-sm" placeholder="Ad unit name" value={adUnitForms[app.id]?.name || ''} onChange={(event) => setAdUnitForms((current) => ({ ...current, [app.id]: { ...(current[app.id] || {}), name: event.target.value } }))} />
-                <input className="rounded-2xl border border-slate-200 px-4 py-3 text-sm" placeholder="Placement" value={adUnitForms[app.id]?.placement || ''} onChange={(event) => setAdUnitForms((current) => ({ ...current, [app.id]: { ...(current[app.id] || {}), placement: event.target.value } }))} />
-                <button type="button" onClick={() => handleCreateAdUnit(app.id)} disabled={adUnitSubmitting === app.id} className="rounded-2xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-70">{adUnitSubmitting === app.id ? 'Saving...' : 'Create'}</button>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 bg-white">
+                    {app.adUnits.map((adUnit) => (
+                      <tr key={adUnit.id}>
+                        <td className="px-4 py-3 font-medium text-ink">{adUnit.name}</td>
+                        <td className="px-4 py-3 text-slate-600">{adUnit.placement}</td>
+                        <td className="px-4 py-3 text-slate-600 capitalize">{adUnit.format}</td>
+                        <td className="px-4 py-3"><button type="button" onClick={() => copyValue(adUnit.adUnitKey, 'Ad unit ID')} className="rounded-xl border border-slate-200 px-3 py-2 text-left text-xs text-slate-600 transition hover:border-brand hover:text-brand">{adUnit.adUnitKey}</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </article>
-        ))}
+
+              <div className="mt-6 rounded-3xl bg-slate-50 p-5">
+                <h4 className="font-semibold text-ink">Add another ad unit</h4>
+                <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+                  <input className="rounded-2xl border border-slate-200 px-4 py-3 text-sm" placeholder="Ad unit name" value={adUnitForms[app.id]?.name || ''} onChange={(event) => setAdUnitForms((current) => ({ ...current, [app.id]: { ...(current[app.id] || {}), name: event.target.value } }))} />
+                  <input className="rounded-2xl border border-slate-200 px-4 py-3 text-sm" placeholder="Placement" value={adUnitForms[app.id]?.placement || ''} onChange={(event) => setAdUnitForms((current) => ({ ...current, [app.id]: { ...(current[app.id] || {}), placement: event.target.value } }))} />
+                  <button type="button" onClick={() => handleCreateAdUnit(app.id)} disabled={adUnitSubmitting === app.id} className="rounded-2xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-70">{adUnitSubmitting === app.id ? 'Saving...' : 'Create'}</button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </section>
     </div>
   );

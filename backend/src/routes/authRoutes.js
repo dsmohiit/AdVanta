@@ -34,6 +34,7 @@ router.post('/signup', async (req, res) => {
       email: email.toLowerCase(),
       role,
       companyName: companyName || '',
+      emailVerified: false,
     };
 
     await db.query(
@@ -58,7 +59,7 @@ router.post('/login', async (req, res) => {
 
   try {
     const { rows } = await db.query(
-      'SELECT id, name, email, password_hash, role, company_name FROM users WHERE email = $1',
+      'SELECT id, name, email, password_hash, role, company_name, email_verified FROM users WHERE email = $1',
       [email.toLowerCase()]
     );
 
@@ -67,7 +68,14 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
-    const token = createToken(user);
+    const token = createToken({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      emailVerified: user.email_verified,
+    });
+
     return res.json({
       token,
       user: {
@@ -76,6 +84,7 @@ router.post('/login', async (req, res) => {
         email: user.email,
         role: user.role,
         companyName: user.company_name,
+        emailVerified: Boolean(user.email_verified),
       },
     });
   } catch (error) {
@@ -84,9 +93,15 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/me', authenticate, async (req, res) => {
-  return res.json({ user: req.user });
+  return res.json({
+    user: {
+      ...req.user,
+      emailVerified: Boolean(req.user.email_verified),
+    },
+  });
 });
 
 router.post('/logout', (_req, res) => res.json({ message: 'Logged out.' }));
 
 module.exports = router;
+
