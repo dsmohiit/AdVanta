@@ -23,18 +23,18 @@ export function getStoredToken() {
   if (typeof window === 'undefined') {
     return '';
   }
-  return window.localStorage.getItem('bidfulx_media_token') || '';
+  return window.localStorage.getItem('bidflux_media_token') || '';
 }
 
 export function setStoredToken(token) {
   if (typeof window !== 'undefined') {
-    window.localStorage.setItem('bidfulx_media_token', token);
+    window.localStorage.setItem('bidflux_media_token', token);
   }
 }
 
 export function clearStoredToken() {
   if (typeof window !== 'undefined') {
-    window.localStorage.removeItem('bidfulx_media_token');
+    window.localStorage.removeItem('bidflux_media_token');
   }
 }
 

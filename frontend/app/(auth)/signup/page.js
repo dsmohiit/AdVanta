@@ -47,7 +47,7 @@ export default function SignupPage() {
         <section className="w-full rounded-[32px] border border-white/60 bg-white/85 p-8 shadow-soft backdrop-blur">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Signup disabled</p>
           <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Accounts are created by admins</h1>
-          <p className="mt-3 text-slate-600">Public signup is turned off. Ask your BidFulx Media administrator to create a developer or advertiser account for you.</p>
+          <p className="mt-3 text-slate-600">Public signup is turned off. Ask your BidFlux Media administrator to create a developer or advertiser account for you.</p>
           <p className="mt-6 text-sm text-slate-500">
             Already have an account?{' '}
             <Link href="/login" className="font-semibold text-brand">
@@ -63,7 +63,7 @@ export default function SignupPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-4xl items-center px-6 py-12">
       <section className="w-full rounded-[32px] border border-white/60 bg-white/85 p-8 shadow-soft backdrop-blur">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Create account</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Start using BidFulx Media</h1>
+        <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Start using BidFlux Media</h1>
         <p className="mt-3 text-slate-600">Choose developer if you publish apps, or advertiser if you run campaigns.</p>
 
         <form className="mt-8 grid gap-4 md:grid-cols-2" onSubmit={handleSubmit}>

@@ -1,7 +1,7 @@
 {
   "name": "advanta-backend",
   "version": "1.0.0",
-  "description": "BidFulx Media backend API",
+  "description": "BidFlux Media backend API",
   "main": "src/server.js",
   "scripts": {
     "dev": "node src/server.js",

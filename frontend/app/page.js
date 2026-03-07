@@ -11,7 +11,7 @@ export default function HomePage() {
         <header className="rounded-[28px] border border-white/60 bg-white/85 px-5 py-4 shadow-soft backdrop-blur">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <Link href="/" className="font-display text-2xl font-semibold text-ink">
-              BidFulx Media
+              BidFlux Media
             </Link>
             <nav className="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-600">
               <a href="#product" className="rounded-full px-3 py-2 transition hover:bg-slate-100 hover:text-ink">
@@ -62,7 +62,7 @@ export default function HomePage() {
                 Login
               </Link>
             </div>
-            <p className="mt-4 text-sm text-slate-500">No setup fees • Instant account access • Cancel anytime</p>
+            <p className="mt-4 text-sm text-slate-500">No setup fees | Instant account access | Cancel anytime</p>
           </div>
 
           <section
@@ -94,17 +94,17 @@ export default function HomePage() {
                   <div>
                     Admin
                     <br />
-                    admin@bidfulxmedia.com
+                    admin@bidfluxmedia.com
                   </div>
                   <div>
                     Developer
                     <br />
-                    developer@bidfulxmedia.com
+                    developer@bidfluxmedia.com
                   </div>
                   <div>
                     Advertiser
                     <br />
-                    advertiser@bidfulxmedia.com
+                    advertiser@bidfluxmedia.com
                   </div>
                 </div>
               </div>
@@ -122,7 +122,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
                 Built for modern mobile apps
               </p>
-              <p className="mt-1 text-base text-slate-600">Secure • Scalable • Real-time delivery</p>
+              <p className="mt-1 text-base text-slate-600">Secure | Scalable | Real-time delivery</p>
             </div>
             <div className="flex flex-wrap gap-3 text-sm font-semibold text-slate-700">
               <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Secure API</span>
@@ -174,9 +174,9 @@ export default function HomePage() {
 
         <footer className="py-12">
           <div className="rounded-[28px] border border-slate-200 bg-[#101828] px-6 py-8 text-sm leading-7 text-slate-100 shadow-soft">
-            <p>&copy; 2026 BidFulx Media Pvt. Ltd.</p>
+            <p>&copy; 2026 BidFlux Media Pvt. Ltd.</p>
             <p>Bangalore, India</p>
-            <p>contact@bidfulxmedia.com</p>
+            <p>contact@bidfluxmedia.com</p>
             <div className="mt-3 flex flex-wrap gap-3">
               <a href="#" className="text-slate-200 transition hover:text-white">
                 Privacy Policy

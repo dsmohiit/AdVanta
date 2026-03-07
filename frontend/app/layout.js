@@ -2,7 +2,7 @@ import './globals.css';
 import Providers from '@/components/providers';
 
 export const metadata = {
-  title: 'BidFulx Media',
+  title: 'BidFlux Media',
   description: 'AdTech monetization platform for developers, advertisers, and admins.',
 };
 

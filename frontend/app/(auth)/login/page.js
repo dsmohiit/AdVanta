@@ -9,9 +9,9 @@ import { allowPublicSignup, shouldShowDemoCredentials } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 
 const demoCredentials = [
-  { role: 'Admin', email: 'admin@bidfulxmedia.com', password: 'Admin@123' },
-  { role: 'Developer', email: 'developer@bidfulxmedia.com', password: 'Developer@123' },
-  { role: 'Advertiser', email: 'advertiser@bidfulxmedia.com', password: 'Advertiser@123' },
+  { role: 'Admin', email: 'admin@bidfluxmedia.com', password: 'Admin@123' },
+  { role: 'Developer', email: 'developer@bidfluxmedia.com', password: 'Developer@123' },
+  { role: 'Advertiser', email: 'advertiser@bidfluxmedia.com', password: 'Advertiser@123' },
 ];
 
 export default function LoginPage() {
@@ -20,7 +20,7 @@ export default function LoginPage() {
   const signupEnabled = allowPublicSignup();
   const showDemo = shouldShowDemoCredentials();
   const [form, setForm] = useState({
-    email: showDemo ? 'developer@bidfulxmedia.com' : '',
+    email: showDemo ? 'developer@bidfluxmedia.com' : '',
     password: showDemo ? 'Developer@123' : '',
   });
   const [loading, setLoading] = useState(false);
@@ -45,9 +45,9 @@ export default function LoginPage() {
       <div className={`grid w-full gap-8 ${showDemo ? 'lg:grid-cols-[1fr_0.9fr]' : 'lg:grid-cols-1'}`}>
         <section className="rounded-[32px] border border-white/60 bg-white/80 p-8 shadow-soft backdrop-blur">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Welcome back</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to BidFulx Media</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to BidFlux Media</h1>
           <p className="mt-3 text-slate-600">
-            {showDemo ? 'Use a seeded account below or sign up as a developer or advertiser.' : 'Sign in with your BidFulx Media account.'}
+            {showDemo ? 'Use a seeded account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
           </p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>

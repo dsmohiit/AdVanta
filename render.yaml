@@ -47,7 +47,7 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: CLOUDINARY_FOLDER
-        value: bidfulx-media
+        value: bidflux-media
 
   - type: web
     name: advanta-frontend

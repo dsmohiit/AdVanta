@@ -55,14 +55,14 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(uploadsPath));
 
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'BidFulx Media API' });
+  res.json({ status: 'ok', service: 'BidFlux Media API' });
 });
 
 app.get('/health/details', (_req, res) => {
   const snapshot = getMonitoringSnapshot();
   res.json({
     status: 'ok',
-    service: 'BidFulx Media API',
+    service: 'BidFlux Media API',
     environment: isProduction ? 'production' : 'development',
     publicSignupEnabled: !envFlag('DISABLE_PUBLIC_SIGNUP', false),
     cloudinaryEnabled: isCloudinaryConfigured(),
@@ -73,7 +73,7 @@ app.get('/health/details', (_req, res) => {
   });
 });
 
-app.get(['/sdk/bidfulx-media-sdk.js', '/sdk/advanta-sdk.js'], (_req, res) => {
+app.get(['/sdk/bidflux-media-sdk.js', '/sdk/advanta-sdk.js'], (_req, res) => {
   res.type('application/javascript').send(`
 (function () {
   async function requestAd(options) {
@@ -134,8 +134,8 @@ app.get(['/sdk/bidfulx-media-sdk.js', '/sdk/advanta-sdk.js'], (_req, res) => {
     container.appendChild(card);
   }
 
-  window.BidFulxMediaSDK = { requestAd: requestAd };
-  window.AdVantaSDK = window.BidFulxMediaSDK;
+  window.BidFluxMediaSDK = { requestAd: requestAd };
+  window.AdVantaSDK = window.BidFluxMediaSDK;
 })();
   `);
 });
@@ -191,7 +191,7 @@ async function start() {
   await bootstrapDatabase();
 
   app.listen(port, () => {
-    console.log(`BidFulx Media API running on http://localhost:${port}`);
+    console.log(`BidFlux Media API running on http://localhost:${port}`);
   });
 }
 

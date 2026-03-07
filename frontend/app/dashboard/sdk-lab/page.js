@@ -5,11 +5,11 @@ import toast from 'react-hot-toast';
 import Spinner from '@/components/ui/spinner';
 import { getApiBaseUrl } from '@/lib/api';
 
-const defaultSnippet = `<script src="http://localhost:5000/sdk/bidfulx-media-sdk.js"></script>
-<div id="bidfulx-banner"></div>
+const defaultSnippet = `<script src="http://localhost:5000/sdk/bidflux-media-sdk.js"></script>
+<div id="bidflux-banner"></div>
 <script>
-  window.BidFulxMediaSDK.requestAd({
-    containerId: 'bidfulx-banner',
+  window.BidFluxMediaSDK.requestAd({
+    containerId: 'bidflux-banner',
     adUnitId: 'adunit_focusflow_home_banner',
     country: 'IN',
     apiUrl: 'http://localhost:5000'
@@ -26,7 +26,7 @@ export default function SdkLabPage() {
 
   useEffect(() => {
     const script = document.createElement('script');
-    script.src = `${apiUrl}/sdk/bidfulx-media-sdk.js`;
+    script.src = `${apiUrl}/sdk/bidflux-media-sdk.js`;
     script.async = true;
     script.onload = () => setSdkReady(true);
     document.body.appendChild(script);
@@ -42,7 +42,7 @@ export default function SdkLabPage() {
   );
 
   async function loadSampleAd() {
-    if (!sdkReady || !window.BidFulxMediaSDK) {
+    if (!sdkReady || !window.BidFluxMediaSDK) {
       toast.error('SDK script is still loading. Please try again.');
       return;
     }
@@ -55,7 +55,7 @@ export default function SdkLabPage() {
         throw new Error(payload.message || 'Unable to fetch ad.');
       }
       setAd(payload.ad);
-      await window.BidFulxMediaSDK.requestAd({
+      await window.BidFluxMediaSDK.requestAd({
         containerId: 'sdk-preview-container',
         adUnitId,
         country,

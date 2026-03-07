@@ -1,6 +1,6 @@
-# BidFulx Media
+# BidFlux Media
 
-BidFulx Media is an ad monetization platform built with:
+BidFlux Media is an ad monetization platform built with:
 
 - `frontend/` -> Next.js + Tailwind CSS dashboard
 - `backend/` -> Node.js + Express REST API
@@ -31,7 +31,7 @@ It includes 3 user roles:
 ## Project structure
 
 ```text
-BidFulx Media/
+BidFlux Media/
 |-- backend/
 |   |-- database/
 |   |   |-- schema.sql
@@ -102,7 +102,7 @@ BidFulx Media/
 
 ### SDK simulation
 
-- Backend serves a simple SDK script at `http://localhost:5000/sdk/bidfulx-media-sdk.js`
+- Backend serves a simple SDK script at `http://localhost:5000/sdk/bidflux-media-sdk.js`
 - Frontend includes an `SDK Lab` page to test ad fetching and preview rendering
 - Tracks impression automatically and click on banner tap
 
@@ -111,13 +111,13 @@ BidFulx Media/
 These are inserted automatically when backend seeding runs:
 
 - `Admin`
-  - Email: `admin@bidfulxmedia.com`
+  - Email: `admin@bidfluxmedia.com`
   - Password: `Admin@123`
 - `Developer`
-  - Email: `developer@bidfulxmedia.com`
+  - Email: `developer@bidfluxmedia.com`
   - Password: `Developer@123`
 - `Advertiser`
-  - Email: `advertiser@bidfulxmedia.com`
+  - Email: `advertiser@bidfluxmedia.com`
   - Password: `Advertiser@123`
 
 ## Step-by-step setup for Windows
@@ -255,7 +255,7 @@ Then test the SDK simulator:
 - `GET /api/serve-ad`
 - `POST /api/tracking/impression`
 - `POST /api/tracking/click`
-- `GET /sdk/bidfulx-media-sdk.js`
+- `GET /sdk/bidflux-media-sdk.js`
 
 ## Docker setup
 
@@ -321,7 +321,7 @@ This project is ready for [Render](https://render.com/) deployment with the incl
   - `CLOUDINARY_CLOUD_NAME`
   - `CLOUDINARY_API_KEY`
   - `CLOUDINARY_API_SECRET`
-  - `CLOUDINARY_FOLDER` is already set to `bidfulx-media`
+  - `CLOUDINARY_FOLDER` is already set to `bidflux-media`
 - Uploaded banner image URLs use Cloudinary in production when those values are set.
 
 ### After deploy, test these

@@ -31,7 +31,7 @@ async function uploadBufferToCloudinary(file) {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
-        folder: process.env.CLOUDINARY_FOLDER || 'bidfulx-media',
+        folder: process.env.CLOUDINARY_FOLDER || 'bidflux-media',
         resource_type: 'image',
       },
       (error, result) => {
