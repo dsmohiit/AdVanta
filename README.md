@@ -31,7 +31,7 @@ It includes 3 user roles:
 ## Project structure
 
 ```text
-BidFlux Media/
+AdVanta/
 |-- backend/
 |   |-- database/
 |   |   |-- schema.sql
@@ -300,7 +300,7 @@ This project is ready for [Render](https://render.com/) deployment with the incl
 
 ### Deployment steps
 
-1. Push this `AdVanta` folder to a GitHub repository.
+1. Push this `BidFlux Media` folder to a GitHub repository.
 2. Sign in to Render.
 3. Click `New +` -> `Blueprint`.
 4. Connect your GitHub repository.

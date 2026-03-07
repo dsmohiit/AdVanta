@@ -1,8 +1,8 @@
-# AdVanta Project Report
+# BidFlux Media Project Report
 
 ## Executive Summary
 
-AdVanta is a production-deployed AdTech monetization MVP built to connect three parties in one platform:
+BidFlux Media is a production-deployed AdTech monetization MVP built to connect three parties in one platform:
 
 - app developers who want to monetize traffic
 - advertisers who want to run banner campaigns
@@ -16,7 +16,7 @@ Live URLs:
 - Backend: https://advanta-backend-a10z.onrender.com/
 - Health: https://advanta-backend-a10z.onrender.com/health
 - Health details: https://advanta-backend-a10z.onrender.com/health/details
-- GitHub repository: https://github.com/dsmohiit/AdVanta
+- GitHub repository: https://github.com/dsmohiit/BidFlux-Media
 
 ## Product Goal
 
@@ -27,13 +27,13 @@ The product was designed as an MVP for app monetization. The core business idea 
 - The platform serves the best matching ad and records analytics.
 - Admins control app approvals, campaign visibility, and platform operations.
 
-This gives AdVanta a clear marketplace structure with the minimum necessary workflows to demonstrate a viable monetization platform.
+This gives BidFlux Media a clear marketplace structure with the minimum necessary workflows to demonstrate a viable monetization platform.
 
 ## What Was Built
 
 ### 1. Authentication and Access Control
 
-AdVanta includes a complete JWT-based authentication flow with email and password login.
+BidFlux Media includes a complete JWT-based authentication flow with email and password login.
 
 Roles supported:
 
@@ -364,11 +364,11 @@ Validated during development:
 
 The repository for version history is:
 
-- https://github.com/dsmohiit/AdVanta
+- https://github.com/dsmohiit/BidFlux-Media
 
 This environment does not currently expose `git`, so a full local commit log could not be generated inside this report. The source of truth for commit history is the GitHub commits page:
 
-- https://github.com/dsmohiit/AdVanta/commits/main
+- https://github.com/dsmohiit/BidFlux-Media/commits/main
 
 Observed recent production change themes include:
 
@@ -381,7 +381,7 @@ Observed recent production change themes include:
 
 ## Recommended Next Phase
 
-Logical next improvements for AdVanta are:
+Logical next improvements for BidFlux Media are:
 
 - custom domain setup
 - password reset flow
@@ -394,4 +394,4 @@ Logical next improvements for AdVanta are:
 
 ## Conclusion
 
-AdVanta is no longer just a local MVP. It is now a deployed, working AdTech platform prototype with clear role separation, production-safe restrictions, hosted media, monitored runtime behavior, and a structured path toward a more mature SaaS product.
+BidFlux Media is no longer just a local MVP. It is now a deployed, working AdTech platform prototype with clear role separation, production-safe restrictions, hosted media, monitored runtime behavior, and a structured path toward a more mature SaaS product.

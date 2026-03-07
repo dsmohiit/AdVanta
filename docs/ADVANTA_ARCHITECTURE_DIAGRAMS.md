@@ -1,12 +1,12 @@
-# AdVanta Architecture And Data Flow
+# BidFlux Media Architecture And Data Flow
 
 ## Purpose
 
-This document explains how AdVanta is structured technically and how data moves through the system. It complements the main documentation and is intended for engineering review, architecture walkthroughs, and stakeholder presentations.
+This document explains how BidFlux Media is structured technically and how data moves through the system. It complements the main documentation and is intended for engineering review, architecture walkthroughs, and stakeholder presentations.
 
 ## System Overview
 
-AdVanta is split into three major runtime layers:
+BidFlux Media is split into three major runtime layers:
 
 - Next.js frontend
 - Express backend API

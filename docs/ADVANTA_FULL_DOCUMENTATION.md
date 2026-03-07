@@ -1,8 +1,8 @@
-# AdVanta Full Project Documentation
+# BidFlux Media Full Project Documentation
 
 ## 1. Project summary
 
-AdVanta is a full-stack AdTech monetization MVP for mobile app publishers and advertisers. It provides:
+BidFlux Media is a full-stack AdTech monetization MVP for mobile app publishers and advertisers. It provides:
 
 - role-based authentication
 - developer monetization dashboards
@@ -26,7 +26,7 @@ This document explains what was built, how it works, where the code lives, how i
 - Backend: `https://advanta-backend-a10z.onrender.com/`
 - Backend health: `https://advanta-backend-a10z.onrender.com/health`
 - Backend health details: `https://advanta-backend-a10z.onrender.com/health/details`
-- GitHub repository: `https://github.com/dsmohiit/AdVanta`
+- GitHub repository: `https://github.com/dsmohiit/BidFlux-Media`
 
 ### Observed production status
 
@@ -41,7 +41,7 @@ Verified from deployment checks and user-shared responses:
 
 ## 3. Business goal
 
-AdVanta helps app publishers monetize their applications and helps advertisers run banner campaigns.
+BidFlux Media helps app publishers monetize their applications and helps advertisers run banner campaigns.
 
 There are 3 core roles:
 
@@ -556,7 +556,7 @@ A Render deployment event was observed with the commit message:
 
 For the complete authoritative commit history, use:
 
-- GitHub repo commits page: `https://github.com/dsmohiit/AdVanta/commits/main`
+- GitHub repo commits page: `https://github.com/dsmohiit/BidFlux-Media/commits/main`
 
 ## 20. Git push process
 
@@ -584,7 +584,7 @@ Recommended next engineering steps:
 
 ## 22. Final state summary
 
-AdVanta is now a working deployed MVP with:
+BidFlux Media is now a working deployed MVP with:
 
 - role-based auth
 - dashboards for admin, developer, and advertiser

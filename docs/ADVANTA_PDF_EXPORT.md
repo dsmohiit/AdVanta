@@ -1,12 +1,12 @@
-# AdVanta PDF Export Version
+# BidFlux Media PDF Export Version
 
 ## Document Purpose
 
-This file is a print-friendly and PDF-friendly version of the AdVanta project documentation. It is written in a linear format so it can be exported cleanly to PDF from VS Code, a Markdown editor, GitHub, or a browser print dialog.
+This file is a print-friendly and PDF-friendly version of the BidFlux Media project documentation. It is written in a linear format so it can be exported cleanly to PDF from VS Code, a Markdown editor, GitHub, or a browser print dialog.
 
 ## Project Name
 
-AdVanta
+BidFlux Media
 
 ## Project Type
 
@@ -27,11 +27,11 @@ Health details endpoint:
 https://advanta-backend-a10z.onrender.com/health/details
 
 GitHub repository:
-https://github.com/dsmohiit/AdVanta
+https://github.com/dsmohiit/BidFlux-Media
 
 ## Product Overview
 
-AdVanta was built as a complete working MVP for an app monetization platform. The platform supports three user types:
+BidFlux Media was built as a complete working MVP for an app monetization platform. The platform supports three user types:
 
 1. Admin
 2. Developer
@@ -312,11 +312,11 @@ Confirmed during implementation and deployment:
 
 The codebase is stored in GitHub here:
 
-https://github.com/dsmohiit/AdVanta
+https://github.com/dsmohiit/BidFlux-Media
 
 This local shell does not expose the `git` executable, so this document does not include a generated local commit log. The correct commit history can be reviewed at:
 
-https://github.com/dsmohiit/AdVanta/commits/main
+https://github.com/dsmohiit/BidFlux-Media/commits/main
 
 ## Suggested PDF Export Process
 
@@ -331,7 +331,7 @@ Upload the Markdown to a documentation tool that supports export.
 
 ## Closing Summary
 
-AdVanta is a working, deployed AdTech SaaS MVP with:
+BidFlux Media is a working, deployed AdTech SaaS MVP with:
 
 - multi-role authentication
 - developer monetization tooling
