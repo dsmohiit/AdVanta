@@ -73,7 +73,7 @@ app.get('/health/details', (_req, res) => {
   });
 });
 
-app.get(['/sdk/bidflux-media-sdk.js', '/sdk/advanta-sdk.js'], (_req, res) => {
+app.get('/sdk/bidflux-sdk.js', (_req, res) => {
   res.type('application/javascript').send(`
 (function () {
   async function requestAd(options) {
@@ -134,8 +134,7 @@ app.get(['/sdk/bidflux-media-sdk.js', '/sdk/advanta-sdk.js'], (_req, res) => {
     container.appendChild(card);
   }
 
-  window.BidFluxMediaSDK = { requestAd: requestAd };
-  window.AdVantaSDK = window.BidFluxMediaSDK;
+  window.BidFluxSDK = { requestAd: requestAd };
 })();
   `);
 });

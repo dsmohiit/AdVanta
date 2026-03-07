@@ -9,6 +9,25 @@ import EmptyState from '@/components/ui/empty-state';
 import { useAuth } from '@/lib/auth-context';
 import { apiRequest } from '@/lib/api';
 
+function ChecklistCard({ title, description, steps }) {
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft">
+      <h3 className="font-display text-lg text-ink">{title}</h3>
+      <p className="mt-2 text-sm text-slate-500">{description}</p>
+      <ol className="mt-5 space-y-3">
+        {steps.map((step, index) => (
+          <li key={step} className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+              {index + 1}
+            </span>
+            <span className="text-sm font-medium text-ink">{step}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function DeveloperOverview({ data }) {
   return (
     <div className="space-y-6">
@@ -23,6 +42,11 @@ function DeveloperOverview({ data }) {
         <RevenueChart data={data.charts.revenueTrend} />
         <PerformanceChart data={data.charts.topApps} />
       </div>
+      <ChecklistCard
+        title="Getting Started"
+        description="Follow these steps to launch your first monetized placement."
+        steps={['Register app', 'Create ad unit', 'Copy SDK', 'Integrate', 'Start earning']}
+      />
     </div>
   );
 }
@@ -41,6 +65,11 @@ function AdvertiserOverview({ data }) {
         <RevenueChart data={data.trend.map((item) => ({ ...item, revenue: item.campaigns }))} />
         <PerformanceChart data={data.performance.map((item) => ({ name: item.name, impressions: item.impressions, clicks: item.clicks }))} />
       </div>
+      <ChecklistCard
+        title="Launch First Campaign"
+        description="Set up your first campaign and start driving traffic with live delivery."
+        steps={['Create campaign', 'Upload banner', 'Set CPC & budget', 'Activate', 'Track performance']}
+      />
     </div>
   );
 }

@@ -1,14 +1,14 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Spinner from '@/components/ui/spinner';
 import { getApiBaseUrl } from '@/lib/api';
 
-const defaultSnippet = `<script src="http://localhost:5000/sdk/bidflux-media-sdk.js"></script>
+const defaultSnippet = `<script src="http://localhost:5000/sdk/bidflux-sdk.js"></script>
 <div id="bidflux-banner"></div>
 <script>
-  window.BidFluxMediaSDK.requestAd({
+  window.BidFluxSDK.requestAd({
     containerId: 'bidflux-banner',
     adUnitId: 'adunit_focusflow_home_banner',
     country: 'IN',
@@ -26,7 +26,7 @@ export default function SdkLabPage() {
 
   useEffect(() => {
     const script = document.createElement('script');
-    script.src = `${apiUrl}/sdk/bidflux-media-sdk.js`;
+    script.src = `${apiUrl}/sdk/bidflux-sdk.js`;
     script.async = true;
     script.onload = () => setSdkReady(true);
     document.body.appendChild(script);
@@ -42,7 +42,7 @@ export default function SdkLabPage() {
   );
 
   async function previewAd() {
-    if (!sdkReady || !window.BidFluxMediaSDK) {
+    if (!sdkReady || !window.BidFluxSDK) {
       toast.error('SDK script is still loading. Please try again.');
       return;
     }
@@ -55,7 +55,7 @@ export default function SdkLabPage() {
         throw new Error(payload.message || 'Unable to fetch ad.');
       }
       setAd(payload.ad);
-      await window.BidFluxMediaSDK.requestAd({
+      await window.BidFluxSDK.requestAd({
         containerId: 'sdk-preview-container',
         adUnitId,
         country,
@@ -79,7 +79,7 @@ export default function SdkLabPage() {
     <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
       <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
         <h2 className="font-display text-2xl text-ink">SDK simulator</h2>
-        <p className="mt-2 text-sm text-slate-500">This simulates how a mobile SDK would request a banner, render it, track an impression, and track clicks.</p>
+        <p className="mt-2 text-sm text-slate-500">This shows how a mobile SDK requests a banner, renders it, tracks an impression, and tracks clicks.</p>
 
         <div className="mt-6 space-y-4">
           <div>
@@ -128,4 +128,3 @@ export default function SdkLabPage() {
     </div>
   );
 }
-

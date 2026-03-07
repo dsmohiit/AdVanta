@@ -1,14 +1,14 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Spinner from '@/components/ui/spinner';
-import { allowPublicSignup, shouldShowDemoCredentials } from '@/lib/api';
+import { allowPublicSignup, shouldShowTestAccounts } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 
-const demoCredentials = [
+const testAccounts = [
   { role: 'Admin', email: 'admin@bidfluxmedia.com', password: 'Admin@123' },
   { role: 'Developer', email: 'developer@bidfluxmedia.com', password: 'Developer@123' },
   { role: 'Advertiser', email: 'advertiser@bidfluxmedia.com', password: 'Advertiser@123' },
@@ -18,10 +18,10 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
   const signupEnabled = allowPublicSignup();
-  const showDemo = shouldShowDemoCredentials();
+  const showTestAccounts = shouldShowTestAccounts();
   const [form, setForm] = useState({
-    email: showDemo ? 'developer@bidfluxmedia.com' : '',
-    password: showDemo ? 'Developer@123' : '',
+    email: showTestAccounts ? 'developer@bidfluxmedia.com' : '',
+    password: showTestAccounts ? 'Developer@123' : '',
   });
   const [loading, setLoading] = useState(false);
 
@@ -42,12 +42,12 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl items-center px-6 py-12 lg:px-10">
-      <div className={`grid w-full gap-8 ${showDemo ? 'lg:grid-cols-[1fr_0.9fr]' : 'lg:grid-cols-1'}`}>
+      <div className={`grid w-full gap-8 ${showTestAccounts ? 'lg:grid-cols-[1fr_0.9fr]' : 'lg:grid-cols-1'}`}>
         <section className="rounded-[32px] border border-white/60 bg-white/80 p-8 shadow-soft backdrop-blur">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Welcome back</p>
           <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to BidFlux Media</h1>
           <p className="mt-3 text-slate-600">
-            {showDemo ? 'Use a test account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
+            {showTestAccounts ? 'Use a test account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
           </p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
@@ -94,11 +94,11 @@ export default function LoginPage() {
           )}
         </section>
 
-        {showDemo ? (
+        {showTestAccounts ? (
           <section className="rounded-[32px] border border-white/60 bg-gradient-to-br from-ink to-slate-900 p-8 text-white shadow-soft">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/60">Test accounts</p>
             <div className="mt-6 space-y-4">
-              {demoCredentials.map((item) => (
+              {testAccounts.map((item) => (
                 <button
                   type="button"
                   key={item.role}

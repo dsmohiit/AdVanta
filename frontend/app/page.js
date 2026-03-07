@@ -1,9 +1,9 @@
-import Link from 'next/link';
-import { allowPublicSignup, shouldShowDemoCredentials } from '@/lib/api';
+﻿import Link from 'next/link';
+import { allowPublicSignup, shouldShowTestAccounts } from '@/lib/api';
 
 export default function HomePage() {
   const signupEnabled = allowPublicSignup();
-  const showDemo = shouldShowDemoCredentials();
+  const showTestData = shouldShowTestAccounts();
 
   return (
     <main className="min-h-screen">
@@ -26,10 +26,7 @@ export default function HomePage() {
               <a href="#pricing" className="rounded-full px-3 py-2 transition hover:bg-slate-100 hover:text-ink">
                 Pricing
               </a>
-              <Link
-                href="/login"
-                className="rounded-full bg-ink px-4 py-2 text-white transition hover:bg-slate-800"
-              >
+              <Link href="/login" className="rounded-full bg-ink px-4 py-2 text-white transition hover:bg-slate-800">
                 Login
               </Link>
             </nav>
@@ -49,26 +46,17 @@ export default function HomePage() {
               deliver ads, and track performance all in one place.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href={signupEnabled ? '/signup' : '/login'}
-                className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-slate-800"
-              >
+              <Link href={signupEnabled ? '/signup' : '/login'} className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-slate-800">
                 Get Started Free
               </Link>
-              <Link
-                href="/login"
-                className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
-              >
+              <Link href="/login" className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand">
                 Login
               </Link>
             </div>
             <p className="mt-4 text-sm text-slate-500">No setup fees | Instant account access | Cancel anytime</p>
           </div>
 
-          <section
-            id="product"
-            className="rounded-[32px] border border-white/60 bg-white/80 p-6 shadow-soft backdrop-blur"
-          >
+          <section id="product" className="rounded-[32px] border border-white/60 bg-white/80 p-6 shadow-soft backdrop-blur">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-3xl bg-slate-50 p-5">
                 <p className="text-sm text-slate-500">Developers</p>
@@ -87,7 +75,7 @@ export default function HomePage() {
                 <p className="mt-3 text-2xl font-semibold text-ink">Smart Ad Selection in Real Time</p>
               </div>
             </div>
-            {showDemo ? (
+            {showTestData ? (
               <div className="mt-6 rounded-3xl bg-gradient-to-r from-brand to-accent p-6 text-white">
                 <p className="text-sm uppercase tracking-[0.24em] text-white/75">Test data</p>
                 <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
@@ -110,7 +98,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
-                Test account access is hidden in this environment.
+                Production access is active.
               </div>
             )}
           </section>
@@ -119,15 +107,13 @@ export default function HomePage() {
         <section className="rounded-[28px] border border-slate-200/80 bg-white/80 px-6 py-5 shadow-soft">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
-                Built for modern mobile apps
-              </p>
-              <p className="mt-1 text-base text-slate-600">Secure | Scalable | Real-time delivery</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Built for modern mobile apps</p>
+              <p className="mt-1 text-base text-slate-600">Secure API • Real-Time Delivery • Transparent Analytics</p>
             </div>
             <div className="flex flex-wrap gap-3 text-sm font-semibold text-slate-700">
               <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Secure API</span>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Fast Delivery</span>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Real-time Analytics</span>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Real-Time Delivery</span>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2">Transparent Analytics</span>
             </div>
           </div>
         </section>
@@ -137,7 +123,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Developers</p>
             <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Start Earning from Your App Traffic in Minutes</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Register apps, generate ad units, test delivery, and monitor revenue from a single
+              Register apps, generate ad units, integrate the SDK, and monitor revenue from a single
               dashboard designed for fast setup.
             </p>
           </div>
@@ -178,13 +164,9 @@ export default function HomePage() {
             <p>Bangalore, India</p>
             <p>contact@bidfluxmedia.com</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <a href="#" className="text-slate-200 transition hover:text-white">
-                Privacy Policy
-              </a>
+              <Link href="/privacy-policy" className="text-slate-200 transition hover:text-white">Privacy Policy</Link>
               <span className="text-slate-500">|</span>
-              <a href="#" className="text-slate-200 transition hover:text-white">
-                Terms of Service
-              </a>
+              <Link href="/terms-of-service" className="text-slate-200 transition hover:text-white">Terms of Service</Link>
             </div>
           </div>
         </footer>
