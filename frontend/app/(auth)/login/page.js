@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -45,9 +45,9 @@ export default function LoginPage() {
       <div className={`grid w-full gap-8 ${showDemo ? 'lg:grid-cols-[1fr_0.9fr]' : 'lg:grid-cols-1'}`}>
         <section className="rounded-[32px] border border-white/60 bg-white/80 p-8 shadow-soft backdrop-blur">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Welcome back</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to AdVanta</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to BidFlux Media</h1>
           <p className="mt-3 text-slate-600">
-            {showDemo ? 'Use a seeded account below or sign up as a developer or advertiser.' : 'Sign in with an account created by your AdVanta administrator.'}
+            {showDemo ? 'Use a seeded account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
           </p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
@@ -90,7 +90,7 @@ export default function LoginPage() {
               </Link>
             </p>
           ) : (
-            <p className="mt-6 text-sm text-slate-500">Need access? Ask an administrator to create your account.</p>
+            <p className="mt-6 text-sm text-slate-500">Need access? Contact your administrator.</p>
           )}
         </section>
 

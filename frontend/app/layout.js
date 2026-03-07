@@ -1,9 +1,9 @@
-import './globals.css';
+﻿import './globals.css';
 import Providers from '@/components/providers';
 
 export const metadata = {
-  title: 'AdVanta',
-  description: 'AdTech monetization platform MVP for developers, advertisers, and admins.',
+  title: 'BidFlux Media',
+  description: 'AdTech monetization platform for developers, advertisers, and admins.',
 };
 
 export default function RootLayout({ children }) {
@@ -15,4 +15,3 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
-

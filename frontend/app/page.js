@@ -11,7 +11,7 @@ export default function HomePage() {
         <header className="rounded-[28px] border border-white/60 bg-white/85 px-5 py-4 shadow-soft backdrop-blur">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <Link href="/" className="font-display text-2xl font-semibold text-ink">
-              AdVanta
+              BidFlux Media
             </Link>
             <nav className="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-600">
               <a href="#product" className="rounded-full px-3 py-2 transition hover:bg-slate-100 hover:text-ink">
@@ -42,7 +42,7 @@ export default function HomePage() {
               Built for modern mobile apps
             </span>
             <h1 className="mt-6 max-w-3xl font-display text-5xl font-semibold leading-tight text-ink lg:text-6xl">
-              Monetize Your Mobile Apps with Smart Ad Delivery
+              Monetize Mobile Apps with Intelligent Ad Bidding
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
               A complete ad monetization platform for developers and advertisers. Launch campaigns,
@@ -50,24 +50,19 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
-                href="/login"
+                href={signupEnabled ? '/signup' : '/login'}
                 className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-slate-800"
               >
-                Open dashboard
+                Get Started Free
               </Link>
-              {signupEnabled ? (
-                <Link
-                  href="/signup"
-                  className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
-                >
-                  Create account
-                </Link>
-              ) : (
-                <div className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-500">
-                  Admin creates accounts in production
-                </div>
-              )}
+              <Link
+                href="/login"
+                className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
+              >
+                Login
+              </Link>
             </div>
+            <p className="mt-4 text-sm text-slate-500">No setup fees • Instant account access • Cancel anytime</p>
           </div>
 
           <section
@@ -115,7 +110,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
-                Production mode is active. Demo credentials and public signups are hidden.
+                Demo credentials are hidden in this environment.
               </div>
             )}
           </section>
@@ -140,7 +135,7 @@ export default function HomePage() {
         <section className="grid gap-6 py-16 lg:grid-cols-2">
           <div id="developers" className="rounded-[28px] border border-white/70 bg-white/85 p-8 shadow-soft">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Developers</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Start earning from your app traffic</h2>
+            <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Start Earning from Your App Traffic in Minutes</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
               Register apps, generate ad units, test delivery, and monitor revenue from a single
               dashboard designed for fast setup.
@@ -148,7 +143,7 @@ export default function HomePage() {
           </div>
           <div id="advertisers" className="rounded-[28px] border border-white/70 bg-white/85 p-8 shadow-soft">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal-700">Advertisers</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Reach mobile users with targeted campaigns</h2>
+            <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Reach High-Intent Mobile Users with Targeted Campaigns</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
               Launch banner campaigns, set country targeting, manage CPC bids, and track results with
               clear performance reporting.
@@ -160,14 +155,14 @@ export default function HomePage() {
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/70">Pricing</p>
-              <h2 className="mt-4 font-display text-4xl font-semibold">Simple pricing for an early-stage platform</h2>
+              <h2 className="mt-4 font-display text-4xl font-semibold">Simple, Transparent Pricing</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
                 Developers monetize through delivered ads. Advertisers set budgets and CPC bids.
                 Platform controls, analytics, and approvals are included in the operational layer.
               </p>
             </div>
             <div className="rounded-[28px] border border-white/10 bg-white/10 p-6 backdrop-blur">
-              <p className="text-sm text-white/70">Best for MVP testing</p>
+              <p className="text-sm text-white/70">Usage-based model</p>
               <p className="mt-3 text-3xl font-semibold">Usage-based campaign spend</p>
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 Advertisers control spend with CPC budgets. Developers earn based on tracked delivery
@@ -179,7 +174,7 @@ export default function HomePage() {
 
         <footer className="py-12">
           <div className="rounded-[28px] border border-slate-200 bg-[#101828] px-6 py-8 text-sm leading-7 text-slate-100 shadow-soft">
-            <p>&copy; 2026 AdVanta Technologies Pvt. Ltd.</p>
+            <p>&copy; 2026 BidFlux Media Pvt. Ltd.</p>
             <p>Bangalore, India</p>
             <p>contact.advanta@gmail.com</p>
             <div className="mt-3 flex flex-wrap gap-3">
