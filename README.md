@@ -349,3 +349,33 @@ git push origin main
 ```
 
 After GitHub updates, Render will redeploy automatically if auto-deploy is enabled.
+## Production hardening
+
+The project now includes these production-safe behaviors:
+
+- Public signup can be disabled with `DISABLE_PUBLIC_SIGNUP=true`
+- Demo credentials can be hidden with `NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS=false`
+- Frontend signup links can be disabled with `NEXT_PUBLIC_ALLOW_PUBLIC_SIGNUP=false`
+- Backend CORS is locked to `APP_URL` and optional extra values in `APP_URLS`
+- Admins can create developer and advertiser accounts from the Admin panel
+- Backend exposes `GET /health/details` for lightweight runtime checks
+- Admins can view recent request activity from the Admin panel monitoring section
+
+### Render production settings
+
+The included `render.yaml` now deploys production with:
+
+- `AUTO_SEED=false`
+- `DISABLE_PUBLIC_SIGNUP=true`
+- `STRICT_PRODUCTION_MODE=true`
+- `NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS=false`
+- `NEXT_PUBLIC_ALLOW_PUBLIC_SIGNUP=false`
+
+### Manual Git push for this update
+
+```powershell
+cd C:\Users\acmoh\OneDrive\Documents\GitHub\AdVanta
+git add .
+git commit -m "Harden production auth, CORS, and monitoring"
+git push origin main
+```

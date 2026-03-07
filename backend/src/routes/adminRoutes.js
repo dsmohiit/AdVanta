@@ -1,5 +1,10 @@
 const express = require('express');
 const db = require('../config/db');
+const { hashPassword } = require('../utils/password');
+const { getMonitoringSnapshot } = require('../middleware/monitoring');
+const { envFlag } = require('../utils/env');
+const { isCloudinaryConfigured } = require('../services/media');
+const { randomUUID } = require('crypto');
 
 const router = express.Router();
 
@@ -112,6 +117,61 @@ router.get('/advertisers', async (_req, res) => {
   }
 });
 
+router.post('/users', async (req, res) => {
+  const { name, email, password, role, companyName } = req.body;
+
+  if (!name || !email || !password || !role) {
+    return res.status(400).json({ message: 'Name, email, password, and role are required.' });
+  }
+
+  if (!['developer', 'advertiser'].includes(role)) {
+    return res.status(400).json({ message: 'Admins can create only developer or advertiser accounts.' });
+  }
+
+  if (password.length < 8) {
+    return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
+  }
+
+  try {
+    const existingUser = await db.query('SELECT id FROM users WHERE email = $1', [email.toLowerCase()]);
+    if (existingUser.rows.length) {
+      return res.status(409).json({ message: 'An account with this email already exists.' });
+    }
+
+    const userId = randomUUID();
+    await db.query(
+      `INSERT INTO users (id, name, email, password_hash, role, company_name)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [userId, name, email.toLowerCase(), hashPassword(password), role, companyName || '']
+    );
+
+    return res.status(201).json({
+      message: `${role === 'developer' ? 'Developer' : 'Advertiser'} account created successfully.`,
+      user: {
+        id: userId,
+        name,
+        email: email.toLowerCase(),
+        role,
+        companyName: companyName || '',
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Unable to create account right now.' });
+  }
+});
+
+router.get('/monitoring', (_req, res) => {
+  const snapshot = getMonitoringSnapshot();
+  return res.json({
+    ...snapshot,
+    settings: {
+      publicSignupEnabled: !envFlag('DISABLE_PUBLIC_SIGNUP', false),
+      cloudinaryEnabled: isCloudinaryConfigured(),
+      autoSeedEnabled: envFlag('AUTO_SEED', false),
+    },
+  });
+});
+
 router.get('/apps', async (_req, res) => {
   try {
     const { rows } = await db.query(
@@ -202,4 +262,3 @@ router.patch('/campaigns/:id/status', async (req, res) => {
 });
 
 module.exports = router;
-

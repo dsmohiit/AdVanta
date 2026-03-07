@@ -1,6 +1,10 @@
 import Link from 'next/link';
+import { allowPublicSignup, shouldShowDemoCredentials } from '@/lib/api';
 
 export default function HomePage() {
+  const signupEnabled = allowPublicSignup();
+  const showDemo = shouldShowDemoCredentials();
+
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-16 lg:px-10">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
@@ -19,9 +23,15 @@ export default function HomePage() {
             <Link href="/login" className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-slate-800">
               Open dashboard
             </Link>
-            <Link href="/signup" className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand">
-              Create account
-            </Link>
+            {signupEnabled ? (
+              <Link href="/signup" className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand">
+                Create account
+              </Link>
+            ) : (
+              <div className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-500">
+                Admin creates accounts in production
+              </div>
+            )}
           </div>
         </section>
 
@@ -44,17 +54,22 @@ export default function HomePage() {
               <p className="mt-3 text-3xl font-semibold text-ink">Highest CPC logic</p>
             </div>
           </div>
-          <div className="mt-6 rounded-3xl bg-gradient-to-r from-brand to-accent p-6 text-white">
-            <p className="text-sm uppercase tracking-[0.24em] text-white/75">Seeded accounts</p>
-            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-              <div>Admin<br />admin@advanta.io</div>
-              <div>Developer<br />developer@advanta.io</div>
-              <div>Advertiser<br />advertiser@advanta.io</div>
+          {showDemo ? (
+            <div className="mt-6 rounded-3xl bg-gradient-to-r from-brand to-accent p-6 text-white">
+              <p className="text-sm uppercase tracking-[0.24em] text-white/75">Seeded accounts</p>
+              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+                <div>Admin<br />admin@advanta.io</div>
+                <div>Developer<br />developer@advanta.io</div>
+                <div>Advertiser<br />advertiser@advanta.io</div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
+              Production mode is active. Demo credentials and public signups are hidden.
+            </div>
+          )}
         </section>
       </div>
     </main>
   );
 }
-

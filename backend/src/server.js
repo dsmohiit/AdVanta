@@ -11,6 +11,9 @@ const adminRoutes = require('./routes/adminRoutes');
 const adRoutes = require('./routes/adRoutes');
 const { authenticate, authorize } = require('./middleware/auth');
 const { ensureDatabase, seedDatabase } = require('./services/database');
+const { requestLogger, getMonitoringSnapshot } = require('./middleware/monitoring');
+const { envFlag, envList } = require('./utils/env');
+const { isCloudinaryConfigured } = require('./services/media');
 
 dotenv.config();
 
@@ -19,7 +22,16 @@ const port = process.env.PORT || 5000;
 const uploadsPath = path.join(__dirname, '..', 'uploads');
 const startupRetries = Number(process.env.STARTUP_RETRIES || 15);
 const startupDelayMs = Number(process.env.STARTUP_DELAY_MS || 3000);
-const allowedOrigins = [process.env.APP_URL, 'http://localhost:3000'].filter(Boolean);
+const isProduction = envFlag('STRICT_PRODUCTION_MODE', false) || process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
+const allowedOrigins = new Set([
+  ...envList('APP_URLS'),
+  process.env.APP_URL,
+  process.env.NEXT_PUBLIC_APP_URL,
+].filter(Boolean));
+
+if (!isProduction) {
+  ['http://localhost:3000', 'http://127.0.0.1:3000'].forEach((origin) => allowedOrigins.add(origin));
+}
 
 if (!fs.existsSync(uploadsPath)) {
   fs.mkdirSync(uploadsPath, { recursive: true });
@@ -27,8 +39,9 @@ if (!fs.existsSync(uploadsPath)) {
 
 app.use(
   cors({
+    credentials: true,
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin) || process.env.RENDER === 'true') {
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
 
@@ -36,12 +49,28 @@ app.use(
     },
   })
 );
+app.use(requestLogger);
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(uploadsPath));
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'AdVanta API' });
+});
+
+app.get('/health/details', (_req, res) => {
+  const snapshot = getMonitoringSnapshot();
+  res.json({
+    status: 'ok',
+    service: 'AdVanta API',
+    environment: isProduction ? 'production' : 'development',
+    publicSignupEnabled: !envFlag('DISABLE_PUBLIC_SIGNUP', false),
+    cloudinaryEnabled: isCloudinaryConfigured(),
+    allowedOrigins: Array.from(allowedOrigins),
+    uptimeSeconds: snapshot.uptimeSeconds,
+    startedAt: snapshot.startedAt,
+    memory: snapshot.memory,
+  });
 });
 
 app.get('/sdk/advanta-sdk.js', (_req, res) => {
@@ -120,9 +149,16 @@ app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(500).json({ message: 'Something went wrong on the server.' });
+app.use((error, req, res, _next) => {
+  console.error(JSON.stringify({
+    type: 'error',
+    requestId: req.requestId || null,
+    path: req.originalUrl,
+    method: req.method,
+    message: error.message,
+    stack: isProduction ? undefined : error.stack,
+  }));
+  res.status(500).json({ message: 'Something went wrong on the server.', requestId: req.requestId || null });
 });
 
 function sleep(ms) {
@@ -133,7 +169,7 @@ async function bootstrapDatabase() {
   for (let attempt = 1; attempt <= startupRetries; attempt += 1) {
     try {
       await ensureDatabase();
-      if (process.env.AUTO_SEED === 'true') {
+      if (envFlag('AUTO_SEED', false)) {
         await seedDatabase();
       }
       return;

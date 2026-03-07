@@ -3,11 +3,16 @@ const db = require('../config/db');
 const { hashPassword, comparePassword } = require('../utils/password');
 const { createToken } = require('../utils/tokens');
 const { authenticate } = require('../middleware/auth');
+const { envFlag } = require('../utils/env');
 const { randomUUID } = require('crypto');
 
 const router = express.Router();
 
 router.post('/signup', async (req, res) => {
+  if (envFlag('DISABLE_PUBLIC_SIGNUP', false)) {
+    return res.status(403).json({ message: 'Public signup is disabled. Please contact an administrator.' });
+  }
+
   const { name, email, password, role, companyName } = req.body;
 
   if (!name || !email || !password || !role) {
@@ -38,7 +43,7 @@ router.post('/signup', async (req, res) => {
 
     await db.query(
       `INSERT INTO users (id, name, email, password_hash, role, company_name)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+       VALUES ($1, $2, $3, $4, $5, $6)` ,
       [user.id, user.name, user.email, hashPassword(password), user.role, user.companyName]
     );
 
@@ -90,4 +95,3 @@ router.get('/me', authenticate, async (req, res) => {
 router.post('/logout', (_req, res) => res.json({ message: 'Logged out.' }));
 
 module.exports = router;
-

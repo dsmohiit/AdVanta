@@ -1,7 +1,22 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const SHOW_DEMO_CREDENTIALS = process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS !== 'false';
+const ALLOW_PUBLIC_SIGNUP = process.env.NEXT_PUBLIC_ALLOW_PUBLIC_SIGNUP !== 'false';
+const APP_ENVIRONMENT = process.env.NEXT_PUBLIC_APP_ENVIRONMENT || 'development';
 
 export function getApiBaseUrl() {
   return API_BASE_URL;
+}
+
+export function shouldShowDemoCredentials() {
+  return SHOW_DEMO_CREDENTIALS;
+}
+
+export function allowPublicSignup() {
+  return ALLOW_PUBLIC_SIGNUP;
+}
+
+export function getAppEnvironment() {
+  return APP_ENVIRONMENT;
 }
 
 export function getStoredToken() {
@@ -45,9 +60,10 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     const message = typeof payload === 'string' ? payload : payload.message || 'Request failed.';
-    throw new Error(message);
+    const error = new Error(message);
+    error.requestId = typeof payload === 'string' ? null : payload.requestId || null;
+    throw error;
   }
 
   return payload;
 }
-

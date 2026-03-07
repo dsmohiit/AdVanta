@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Spinner from '@/components/ui/spinner';
+import { allowPublicSignup } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 
 export default function SignupPage() {
   const { signup } = useAuth();
   const router = useRouter();
+  const signupEnabled = allowPublicSignup();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -33,10 +35,28 @@ export default function SignupPage() {
       toast.success('Account created successfully.');
       router.push('/dashboard');
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.requestId ? `${error.message} (Request ID: ${error.requestId})` : error.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  if (!signupEnabled) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-4xl items-center px-6 py-12">
+        <section className="w-full rounded-[32px] border border-white/60 bg-white/85 p-8 shadow-soft backdrop-blur">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Signup disabled</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Accounts are created by admins</h1>
+          <p className="mt-3 text-slate-600">Public signup is turned off in production. Ask your AdVanta administrator to create a developer or advertiser account for you.</p>
+          <p className="mt-6 text-sm text-slate-500">
+            Already have an account?{' '}
+            <Link href="/login" className="font-semibold text-brand">
+              Sign in
+            </Link>
+          </p>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -100,4 +120,3 @@ export default function SignupPage() {
     </main>
   );
 }
-
