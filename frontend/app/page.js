@@ -89,7 +89,7 @@ export default function HomePage() {
             </div>
             {showDemo ? (
               <div className="mt-6 rounded-3xl bg-gradient-to-r from-brand to-accent p-6 text-white">
-                <p className="text-sm uppercase tracking-[0.24em] text-white/75">Seeded accounts</p>
+                <p className="text-sm uppercase tracking-[0.24em] text-white/75">Test data</p>
                 <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
                   <div>
                     Admin
@@ -110,7 +110,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
-                Demo credentials are hidden in this environment.
+                Test account access is hidden in this environment.
               </div>
             )}
           </section>

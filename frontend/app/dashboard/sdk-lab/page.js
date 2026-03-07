@@ -41,7 +41,7 @@ export default function SdkLabPage() {
     [adUnitId, apiUrl, country]
   );
 
-  async function loadSampleAd() {
+  async function previewAd() {
     if (!sdkReady || !window.BidFluxMediaSDK) {
       toast.error('SDK script is still loading. Please try again.');
       return;
@@ -91,8 +91,8 @@ export default function SdkLabPage() {
             <input className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" value={country} onChange={(event) => setCountry(event.target.value.toUpperCase())} />
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={loadSampleAd} disabled={loading} className="rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-70">
-              {loading ? 'Loading ad...' : 'Load sample ad'}
+            <button type="button" onClick={previewAd} disabled={loading} className="rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-70">
+              {loading ? 'Loading ad...' : 'Preview ad'}
             </button>
             <button type="button" onClick={copySnippet} className="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">
               Copy snippet
@@ -108,7 +108,7 @@ export default function SdkLabPage() {
       <section className="space-y-4">
         <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
           <h2 className="font-display text-2xl text-ink">Live preview</h2>
-          <p className="mt-2 text-sm text-slate-500">Use the seeded ad unit ID `adunit_focusflow_home_banner` for a working preview.</p>
+          <p className="mt-2 text-sm text-slate-500">Use your ad unit ID to preview live delivery.</p>
           <div id="sdk-preview-container" className="mt-6 rounded-3xl bg-slate-50 p-4" />
         </div>
 

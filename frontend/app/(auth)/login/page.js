@@ -47,7 +47,7 @@ export default function LoginPage() {
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Welcome back</p>
           <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Sign in to BidFlux Media</h1>
           <p className="mt-3 text-slate-600">
-            {showDemo ? 'Use a seeded account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
+            {showDemo ? 'Use a test account below or sign up as a developer or advertiser.' : 'Sign in with your BidFlux Media account.'}
           </p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
@@ -96,7 +96,7 @@ export default function LoginPage() {
 
         {showDemo ? (
           <section className="rounded-[32px] border border-white/60 bg-gradient-to-br from-ink to-slate-900 p-8 text-white shadow-soft">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/60">Demo logins</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/60">Test accounts</p>
             <div className="mt-6 space-y-4">
               {demoCredentials.map((item) => (
                 <button
