@@ -1,4 +1,4 @@
-﻿services:
+services:
   - type: web
     name: advanta-backend
     runtime: node
@@ -47,7 +47,7 @@
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: CLOUDINARY_FOLDER
-        value: advanta
+        value: bidfulx-media
 
   - type: web
     name: advanta-frontend

@@ -5,11 +5,11 @@ import toast from 'react-hot-toast';
 import Spinner from '@/components/ui/spinner';
 import { getApiBaseUrl } from '@/lib/api';
 
-const defaultSnippet = `<script src="http://localhost:5000/sdk/advanta-sdk.js"></script>
-<div id="advanta-banner"></div>
+const defaultSnippet = `<script src="http://localhost:5000/sdk/bidfulx-media-sdk.js"></script>
+<div id="bidfulx-banner"></div>
 <script>
-  window.AdVantaSDK.requestAd({
-    containerId: 'advanta-banner',
+  window.BidFulxMediaSDK.requestAd({
+    containerId: 'bidfulx-banner',
     adUnitId: 'adunit_focusflow_home_banner',
     country: 'IN',
     apiUrl: 'http://localhost:5000'
@@ -26,7 +26,7 @@ export default function SdkLabPage() {
 
   useEffect(() => {
     const script = document.createElement('script');
-    script.src = `${apiUrl}/sdk/advanta-sdk.js`;
+    script.src = `${apiUrl}/sdk/bidfulx-media-sdk.js`;
     script.async = true;
     script.onload = () => setSdkReady(true);
     document.body.appendChild(script);
@@ -42,7 +42,7 @@ export default function SdkLabPage() {
   );
 
   async function loadSampleAd() {
-    if (!sdkReady || !window.AdVantaSDK) {
+    if (!sdkReady || !window.BidFulxMediaSDK) {
       toast.error('SDK script is still loading. Please try again.');
       return;
     }
@@ -55,7 +55,7 @@ export default function SdkLabPage() {
         throw new Error(payload.message || 'Unable to fetch ad.');
       }
       setAd(payload.ad);
-      await window.AdVantaSDK.requestAd({
+      await window.BidFulxMediaSDK.requestAd({
         containerId: 'sdk-preview-container',
         adUnitId,
         country,

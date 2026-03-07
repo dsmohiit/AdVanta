@@ -34,9 +34,9 @@ async function seedDatabase() {
   await db.query(
     `INSERT INTO users (id, name, email, password_hash, role, company_name)
      VALUES
-       ($1, 'Admin User', 'admin@advanta.io', $2, 'admin', 'AdVanta HQ'),
-       ($3, 'Maya Developer', 'developer@advanta.io', $4, 'developer', 'Maya Apps Studio'),
-       ($5, 'Ethan Advertiser', 'advertiser@advanta.io', $6, 'advertiser', 'BrightLeaf Media')`,
+       ($1, 'Admin User', 'admin@bidfulxmedia.com', $2, 'admin', 'BidFulx Media HQ'),
+       ($3, 'Maya Developer', 'developer@bidfulxmedia.com', $4, 'developer', 'Maya Apps Studio'),
+       ($5, 'Ethan Advertiser', 'advertiser@bidfulxmedia.com', $6, 'advertiser', 'BrightLeaf Media')`,
     [
       adminId,
       hashPassword('Admin@123'),

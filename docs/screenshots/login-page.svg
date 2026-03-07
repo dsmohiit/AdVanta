@@ -3,22 +3,22 @@
   <rect x="40" y="40" width="1520" height="820" rx="36" fill="#FFFFFF"/>
   <rect x="40" y="40" width="420" height="820" rx="36" fill="#EEF2FF"/>
   <rect x="88" y="92" width="92" height="92" rx="28" fill="#4F46E5"/>
-  <text x="210" y="128" fill="#0F172A" font-size="46" font-family="Trebuchet MS" font-weight="700">AdVanta</text>
+  <text x="210" y="128" fill="#0F172A" font-size="46" font-family="Trebuchet MS" font-weight="700">BidFulx Media</text>
   <text x="210" y="168" fill="#64748B" font-size="24" font-family="Trebuchet MS">Sign in workspace</text>
   <rect x="96" y="260" width="308" height="112" rx="28" fill="#FFFFFF"/>
   <text x="126" y="314" fill="#0F172A" font-size="28" font-family="Trebuchet MS" font-weight="700">Admin</text>
-  <text x="126" y="350" fill="#64748B" font-size="20" font-family="Trebuchet MS">admin@advanta.io</text>
+  <text x="126" y="350" fill="#64748B" font-size="20" font-family="Trebuchet MS">admin@bidfulxmedia.com</text>
   <rect x="96" y="396" width="308" height="112" rx="28" fill="#FFFFFF"/>
   <text x="126" y="450" fill="#0F172A" font-size="28" font-family="Trebuchet MS" font-weight="700">Developer</text>
-  <text x="126" y="486" fill="#64748B" font-size="20" font-family="Trebuchet MS">developer@advanta.io</text>
+  <text x="126" y="486" fill="#64748B" font-size="20" font-family="Trebuchet MS">developer@bidfulxmedia.com</text>
   <rect x="96" y="532" width="308" height="112" rx="28" fill="#FFFFFF"/>
   <text x="126" y="586" fill="#0F172A" font-size="28" font-family="Trebuchet MS" font-weight="700">Advertiser</text>
-  <text x="126" y="622" fill="#64748B" font-size="20" font-family="Trebuchet MS">advertiser@advanta.io</text>
+  <text x="126" y="622" fill="#64748B" font-size="20" font-family="Trebuchet MS">advertiser@bidfulxmedia.com</text>
   <rect x="560" y="132" width="864" height="632" rx="36" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
-  <text x="620" y="206" fill="#0F172A" font-size="54" font-family="Trebuchet MS" font-weight="700">Sign in to AdVanta</text>
+  <text x="620" y="206" fill="#0F172A" font-size="54" font-family="Trebuchet MS" font-weight="700">Sign in to BidFulx Media</text>
   <text x="620" y="250" fill="#64748B" font-size="24" font-family="Trebuchet MS">Use seeded demo accounts or create a beginner-friendly workspace.</text>
   <rect x="620" y="324" width="744" height="80" rx="24" fill="#F8FAFC" stroke="#CBD5E1"/>
-  <text x="652" y="374" fill="#64748B" font-size="24" font-family="Trebuchet MS">developer@advanta.io</text>
+  <text x="652" y="374" fill="#64748B" font-size="24" font-family="Trebuchet MS">developer@bidfulxmedia.com</text>
   <rect x="620" y="438" width="744" height="80" rx="24" fill="#F8FAFC" stroke="#CBD5E1"/>
   <text x="652" y="488" fill="#64748B" font-size="24" font-family="Trebuchet MS">Developer@123</text>
   <rect x="620" y="572" width="744" height="88" rx="28" fill="#0F172A"/>

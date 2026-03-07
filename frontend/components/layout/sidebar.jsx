@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -31,9 +31,9 @@ export default function Sidebar({ mobile = false }) {
   return (
     <aside className={`flex w-full flex-col bg-white/80 px-5 py-6 backdrop-blur ${mobile ? 'rounded-[28px] border border-white/60 shadow-soft' : 'min-h-screen max-w-xs border-r border-white/50 xl:max-w-[280px]'}`}>
       <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl px-2 py-2">
-        <Image src="/logo-mark.svg" alt="BidFlux Media" width={48} height={48} />
+        <Image src="/logo-mark.svg" alt="BidFulx Media" width={48} height={48} />
         <div>
-          <p className="font-display text-xl font-semibold text-ink">BidFlux Media</p>
+          <p className="font-display text-xl font-semibold text-ink">BidFulx Media</p>
           <p className="text-sm text-slate-500">Ad monetization platform</p>
         </div>
       </Link>
@@ -46,7 +46,7 @@ export default function Sidebar({ mobile = false }) {
           </div>
           <div>
             <p className="font-semibold capitalize">{user?.role}</p>
-            <p className="text-sm text-white/80">{user?.companyName || 'BidFlux Media workspace'}</p>
+            <p className="text-sm text-white/80">{user?.companyName || 'BidFulx Media workspace'}</p>
           </div>
         </div>
       </div>
