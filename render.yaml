@@ -20,7 +20,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: AUTO_SEED
-        value: 'true'
+        value: 'false'
       - key: DEVELOPER_SHARE
         value: '0.7'
       - key: IMPRESSION_FEE
@@ -29,6 +29,14 @@ services:
         value: '20'
       - key: STARTUP_DELAY_MS
         value: '3000'
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: advanta
 
   - type: web
     name: advanta-frontend

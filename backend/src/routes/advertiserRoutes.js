@@ -1,21 +1,15 @@
 const express = require('express');
 const multer = require('multer');
-const path = require('path');
 const { randomUUID } = require('crypto');
 const db = require('../config/db');
-const { getPublicApiUrl } = require('../utils/publicUrl');
+const { uploadBanner } = require('../services/media');
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: path.join(__dirname, '..', '..', 'uploads'),
-  filename: (_req, file, cb) => {
-    const safeName = file.originalname.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-    cb(null, `${Date.now()}-${safeName}`);
-  },
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
-
-const upload = multer({ storage });
 
 router.get('/overview', async (req, res) => {
   try {
@@ -174,7 +168,7 @@ router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
   try {
     const campaignId = randomUUID();
     const adId = randomUUID();
-    const bannerImageUrl = `${getPublicApiUrl()}/uploads/${req.file.filename}`;
+    const bannerImageUrl = await uploadBanner(req.file);
 
     await db.query(
       `INSERT INTO campaigns (id, advertiser_id, name, budget, cpc_bid, target_country, banner_image_url, click_url, status)
@@ -184,7 +178,7 @@ router.post('/campaigns', upload.single('bannerImage'), async (req, res) => {
 
     await db.query(
       `INSERT INTO ads (id, campaign_id, headline, description)
-       VALUES ($1, $2, $3, $4)` ,
+       VALUES ($1, $2, $3, $4)`,
       [adId, campaignId, headline, description || '']
     );
 

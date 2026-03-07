@@ -278,11 +278,10 @@ Services:
 - Create `.env.local` from `.env.example` in `frontend/`
 - Start backend before frontend
 - The backend auto-seeds data only when the database is empty
-- Uploaded campaign banners are stored in `backend/uploads/`
+- Uploaded campaign banners use Cloudinary when configured, and fall back to `backend/uploads/` only for local development
 
 ## Future improvements
 
-- Real file storage (S3 or Cloudinary)
 - Better country/device targeting
 - Real billing and advertiser wallet management
 - More ad formats: interstitial, native, rewarded
@@ -315,8 +314,15 @@ This project is ready for [Render](https://render.com/) deployment with the incl
 
 - The frontend gets `NEXT_PUBLIC_API_URL` automatically from the backend service URL.
 - The backend gets `DATABASE_URL` automatically from the Render PostgreSQL instance.
-- Uploaded banner image URLs use the backend public URL automatically in Render.
-- The backend still auto-seeds demo accounts on first boot when the database is empty.
+- Production `AUTO_SEED` is now `false` in `render.yaml`.
+- If your current Render database already has demo users, they will stay there.
+- If you ever create a brand-new production database, seed it manually one time with `npm run seed` before turning public traffic on.
+- Set these Cloudinary environment variables in Render when prompted:
+  - `CLOUDINARY_CLOUD_NAME`
+  - `CLOUDINARY_API_KEY`
+  - `CLOUDINARY_API_SECRET`
+  - `CLOUDINARY_FOLDER` is already set to `advanta`
+- Uploaded banner image URLs use Cloudinary in production when those values are set.
 
 ### After deploy, test these
 
@@ -331,3 +337,15 @@ This project is ready for [Render](https://render.com/) deployment with the incl
 ### Free plan note
 
 Render free services are good for MVP demos, but they can sleep after inactivity. For a smoother demo, upgrade the frontend and backend services to a paid plan inside Render.
+## Push updates to GitHub
+
+Now that the Cloudinary and production seeding changes are ready, push them with:
+
+```powershell
+cd C:\Users\acmoh\OneDrive\Documents\GitHub\AdVanta
+git add .
+git commit -m "Add Cloudinary uploads and disable production auto seed"
+git push origin main
+```
+
+After GitHub updates, Render will redeploy automatically if auto-deploy is enabled.
